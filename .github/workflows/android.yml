@@ -13,14 +13,19 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.11.1' }
       - run: node test/beskeder.mjs
-      - run: cd android && gradle --no-daemon -q assembleDebug
-      - run: cp android/build/outputs/apk/debug/*.apk er-det-fup.apk && ls -la er-det-fup.apk && unzip -l er-det-fup.apk | grep -E 'www/(index|vagt|ocr)'
+      - run: cd android && gradle --no-daemon -q assembleLetDebug assembleFuldDebug
+      - run: cp android/build/outputs/apk/fuld/debug/*.apk er-det-fup.apk && cp android/build/outputs/apk/let/debug/*.apk er-det-fup-let.apk && ls -la *.apk
+      - name: Den lette udgave må ikke bede om adgang, som Play Protect spærrer for
+        run: |
+          A=$(ls -d $ANDROID_HOME/build-tools/* | tail -1)/aapt
+          $A dump xmltree er-det-fup-let.apk AndroidManifest.xml | grep -iE 'NOTIFICATION_LISTENER|ACCESSIBILITY|READ_SMS|RECEIVE_SMS' && exit 1
+          $A dump xmltree er-det-fup.apk AndroidManifest.xml | grep -q NOTIFICATION_LISTENER && $A dump badging er-det-fup-let.apk | grep -E '^(package|uses-permission)'
       - uses: actions/upload-artifact@v4
-        with: { name: er-det-fup-android, path: er-det-fup.apk, retention-days: 30 }
+        with: { name: er-det-fup-android, path: '*.apk', retention-days: 30 }
   proev:
     needs: byg
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     permissions: { contents: write }
     steps:
       - uses: actions/checkout@v5
@@ -30,13 +35,13 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
-        with: { api-level: 34, target: google_apis, arch: x86_64, profile: pixel_6, disable-animations: true, emulator-options: '-no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none', script: bash android/proev.sh }
+        with: { api-level: 34, target: google_apis, arch: x86_64, profile: pixel_6, disable-animations: true, emulator-options: '-no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none', script: 'bash android/proev.sh let; L=$?; bash android/proev.sh fuld && [ $L = 0 ]' }
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: skaermbilleder, path: skud, retention-days: 7 }
       - name: Læg den færdige app og skærmbillederne i grenen "byg"
         if: always()
         run: |
-          mkdir ud && cp er-det-fup.apk ud/ && cp -r skud ud/ || true
+          mkdir ud && cp *.apk ud/ && cp -r skud ud/ || true
           cd ud && git init -q -b byg && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -qm "Bygget fra ${{ github.sha }}" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" byg

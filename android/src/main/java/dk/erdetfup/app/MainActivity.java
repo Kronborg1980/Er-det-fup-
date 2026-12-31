@@ -35,7 +35,7 @@ public class MainActivity extends Activity {
     w.loadUrl(Web.ROD + "index.html"); modtag(getIntent());
   }
   @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); modtag(i); }
-  @Override protected void onResume() { super.onResume(); w.onResume(); if (klar) w.evaluateJavascript("window.fupStatus&&fupStatus()", null); }
+  @Override protected void onResume() { super.onResume(); w.onResume(); Fjern.tjek(this); if (klar) w.evaluateJavascript("window.fupStatus&&fupStatus()", null); }
   @Override protected void onPause() { super.onPause(); w.onPause(); } // stop animationer, så vagten har fuld kraft
   @Override protected void onDestroy() { if (tale != null) tale.shutdown(); w.destroy(); super.onDestroy(); }
   @Override public void onBackPressed() { if (w.canGoBack()) w.goBack(); else super.onBackPressed(); }
@@ -71,13 +71,13 @@ public class MainActivity extends Activity {
   boolean rolle(String r) { RoleManager m = getSystemService(RoleManager.class); return m.isRoleAvailable(r) && m.isRoleHeld(r); }
   private final class Bro {
     @JavascriptInterface public String status() {
-      try { String l = Settings.Secure.getString(getContentResolver(), "enabled_notification_listeners"); return new JSONObject().put("notis", Build.VERSION.SDK_INT < 33 || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED).put("besked", l != null && l.contains(getPackageName() + "/")).put("link", rolle(RoleManager.ROLE_BROWSER)).put("opkald", rolle(RoleManager.ROLE_CALL_SCREENING)).put("fjern", new JSONArray(Fjern.installeret(MainActivity.this))).put("log", new JSONArray(Besked.log(MainActivity.this))).toString(); } catch (JSONException e) { return "{}"; }
+      try { String l = Settings.Secure.getString(getContentResolver(), "enabled_notification_listeners"); return new JSONObject().put("udgave", BuildConfig.FLAVOR).put("notis", Build.VERSION.SDK_INT < 33 || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED).put("besked", l != null && l.contains(getPackageName() + "/")).put("link", rolle(RoleManager.ROLE_BROWSER)).put("opkald", rolle(RoleManager.ROLE_CALL_SCREENING)).put("fjern", new JSONArray(Fjern.installeret(MainActivity.this))).put("log", new JSONArray(Besked.log(MainActivity.this))).toString(); } catch (JSONException e) { return "{}"; }
     }
     @JavascriptInterface public void aabn(String k) { runOnUiThread(() -> { try {
       RoleManager m = getSystemService(RoleManager.class);
       switch (k) {
         case "notis": if (Build.VERSION.SDK_INT >= 33 && !shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS) && getPreferences(0).getBoolean("spurgt", false)) startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())); else if (Build.VERSION.SDK_INT >= 33) { getPreferences(0).edit().putBoolean("spurgt", true).apply(); requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1); } break;
-        case "besked": Intent i = Build.VERSION.SDK_INT >= 30 ? new Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, new ComponentName(MainActivity.this, NotisVagt.class).flattenToString()) : new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS); try { startActivity(i); } catch (ActivityNotFoundException e) { startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)); } break;
+        case "besked": Intent i = Build.VERSION.SDK_INT >= 30 ? new Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, new ComponentName(getPackageName(), "dk.erdetfup.app.NotisVagt").flattenToString()) : new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS); try { startActivity(i); } catch (ActivityNotFoundException e) { startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)); } break;
         case "link": if (rolle(RoleManager.ROLE_BROWSER)) startActivity(new Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)); else startActivityForResult(m.createRequestRoleIntent(RoleManager.ROLE_BROWSER), 2); break;
         case "opkald": if (rolle(RoleManager.ROLE_CALL_SCREENING)) startActivity(new Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)); else startActivityForResult(m.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING), 3); break;
         case "app": startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))); break;

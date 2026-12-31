@@ -26,7 +26,12 @@ Udvidelsen: hent `app/udvidelse.zip`, pak den ud, åbn `chrome://extensions`, sl
 
 ## Vagten på Android
 
-Vagten læser nye beskeder, når de lander, tjekker links, før de åbner, giver råd, når telefonen ringer, og advarer om fjernstyring. Alt sker på telefonen, og beskedernes tekst bliver ikke gemt. Hver ændring bliver bygget og prøvet på en emulator (`android/proev.sh`). Den færdige app ligger under **Actions → Android → er-det-fup-android**.
+Vagten læser nye beskeder, når de lander, tjekker links, før de åbner, giver råd, når telefonen ringer, og advarer om fjernstyring. Alt sker på telefonen, og beskedernes tekst bliver ikke gemt. Hver ændring bliver bygget og prøvet på en emulator (`android/proev.sh`). Der er to udgaver:
+
+- **Let** (`er-det-fup-let.apk`): kan hentes direkte. Tjekker links, opkald og fjernstyring, men læser ikke beskeder.
+- **Fuld** (`er-det-fup.apk`): læser også nye beskeder af sig selv. Den skal gennem Play Butik, fordi Play Protect spærrer for apps uden for butikken, der kan læse notifikationer.
+
+De færdige filer ligger i grenen [`byg`](../../tree/byg).
 
 ## Sådan afgør fællesskabet en sag
 

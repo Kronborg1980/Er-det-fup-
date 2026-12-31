@@ -22,6 +22,19 @@ final class Fjern {
     for (String x : s.split(":")) { String p = x.split("/")[0]; if (p.isEmpty() || p.matches("(com\\.google|com\\.android|com\\.samsung|com\\.sec|com\\.miui|com\\.xiaomi|com\\.huawei|com\\.oneplus|com\\.oplus|com\\.motorola|com\\.sony.*|com\\.x8bit\\.bitwarden|com\\.onepassword|com\\.agilebits|com\\.lastpass|com\\.dashlane)(\\..*)?")) continue; ud.add(p); }
     return ud;
   }
+  /** Er der kommet et nyt program til fjernstyring siden sidst? Kaldes ved links, opkald, og når appen åbnes. Første gang huskes kun, hvad der er. */
+  static void tjek(Context c) {
+    SharedPreferences p = c.getSharedPreferences("fjern", 0); Set<String> nu = new TreeSet<>(installeret(c)), styr = skaerm(c), foer = p.getStringSet("apps", null), foerStyr = p.getStringSet("styr", null);
+    p.edit().putStringSet("apps", nu).putStringSet("styr", styr).apply(); if (foer == null || foerStyr == null) return;
+    for (String n : nu) if (!foer.contains(n)) advar(c, n, false);
+    for (String x : styr) if (!foerStyr.contains(x)) kanStyre(c, x);
+  }
+  /** Der er allerede advaret, så husk bare den nye tilstand. */
+  static void tjekket(Context c) { c.getSharedPreferences("fjern", 0).edit().putStringSet("apps", new TreeSet<>(installeret(c))).putStringSet("styr", skaerm(c)).apply(); }
+  static void kanStyre(Context c, String pakke) {
+    String n = APPS.get(pakke); if (n == null) try { n = c.getPackageManager().getApplicationLabel(c.getPackageManager().getApplicationInfo(pakke, 0)).toString(); } catch (PackageManager.NameNotFoundException e) { n = pakke; }
+    Besked.vis(c, "fare", "Stop! Et program kan nu styre telefonen", n + " kan nu se og trykke på din skærm. Har nogen bedt dig slå det til, så læg på, og slå det fra igen under Indstillinger → Tilgængelighed.", new Intent(c, MainActivity.class).putExtra("side", "hjaelp"), 0);
+  }
   static void advar(Context c, String navn, boolean startet) {
     boolean tlf = iTelefon(c); String t = startet ? "Stop! " + navn + " er i gang" : "Stop! " + navn + " er lagt på telefonen";
     Besked.vis(c, "fare", t, (tlf ? "Du taler i telefon lige nu. Læg på! " : "") + "Programmet lader andre se og styre din telefon. Har nogen bedt dig om det, så slet det, og brug ikke din netbank.", new Intent(c, MainActivity.class).putExtra("side", "hjaelp"), 0);

@@ -2,7 +2,6 @@ package dk.erdetfup.app;
 
 import android.app.Notification;
 import android.content.*;
-import android.content.pm.PackageManager;
 import android.database.ContentObserver;
 import android.os.*;
 import android.provider.*;
@@ -17,16 +16,15 @@ public class NotisVagt extends NotificationListenerService {
 
   @Override public void onListenerConnected() {
     if (nyApp != null) return; Besked.kanaler(this);
-    nyApp = new BroadcastReceiver() { @Override public void onReceive(Context c, Intent i) { String p = i.getData() == null ? "" : i.getData().getSchemeSpecificPart(); if (Fjern.APPS.containsKey(p) && !i.getBooleanExtra(Intent.EXTRA_REPLACING, false)) Fjern.advar(c, Fjern.APPS.get(p), false); } };
+    nyApp = new BroadcastReceiver() { @Override public void onReceive(Context c, Intent i) { String p = i.getData() == null ? "" : i.getData().getSchemeSpecificPart(); if (Fjern.APPS.containsKey(p) && !i.getBooleanExtra(Intent.EXTRA_REPLACING, false)) { Fjern.advar(c, Fjern.APPS.get(p), false); Fjern.tjekket(c); } } };
     IntentFilter f = new IntentFilter(Intent.ACTION_PACKAGE_ADDED); f.addDataScheme("package"); registerReceiver(nyApp, f);
     foer = Fjern.skaerm(this);
-    skaerm = new ContentObserver(h) { @Override public void onChange(boolean s) { Set<String> nu = Fjern.skaerm(NotisVagt.this); for (String p : nu) if (!foer.contains(p)) { String n = Fjern.APPS.getOrDefault(p, navn(p)); Besked.vis(NotisVagt.this, "fare", "Stop! Et program kan nu styre telefonen", n + " kan nu se og trykke på din skærm. Har nogen bedt dig slå det til, så læg på, og slå det fra igen under Indstillinger → Tilgængelighed.", new Intent(NotisVagt.this, MainActivity.class).putExtra("side", "hjaelp"), 0); } foer = nu; } };
+    skaerm = new ContentObserver(h) { @Override public void onChange(boolean s) { Set<String> nu = Fjern.skaerm(NotisVagt.this); for (String p : nu) if (!foer.contains(p)) Fjern.kanStyre(NotisVagt.this, p); Fjern.tjekket(NotisVagt.this); foer = nu; } };
     getContentResolver().registerContentObserver(Settings.Secure.getUriFor(Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES), false, skaerm);
   }
   @Override public void onListenerDisconnected() { ryd(); }
   @Override public void onDestroy() { ryd(); super.onDestroy(); }
   private void ryd() { if (nyApp != null) try { unregisterReceiver(nyApp); getContentResolver().unregisterContentObserver(skaerm); } catch (IllegalArgumentException ignored) { } nyApp = null; }
-  private String navn(String p) { try { return getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(p, 0)).toString(); } catch (PackageManager.NameNotFoundException e) { return p; } }
 
   @Override public void onNotificationPosted(StatusBarNotification s) {
     String p = s.getPackageName(); Notification n = s.getNotification(); if (p.equals(getPackageName()) || n == null) return;

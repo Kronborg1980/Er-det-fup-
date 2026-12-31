@@ -11,6 +11,7 @@ import java.util.*;
 public class LinkVagt extends Activity {
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b); final Intent i = getIntent(); final Uri u = i.getData(); if (u == null) { finish(); return; }
+    Fjern.tjek(this);
     getWindow().getDecorView().postDelayed(() -> { if (isFinishing()) return; android.widget.TextView t = new android.widget.TextView(this); t.setText("Tjekker linket …"); t.setTextColor(0xffffffff); t.setTextSize(24); t.setPadding(60, 50, 60, 50); android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(); g.setColor(0xf20a2530); g.setCornerRadius(60); g.setStroke(5, 0xff19f0cd); t.setBackground(g); android.widget.FrameLayout f = new android.widget.FrameLayout(this); f.addView(t, new android.widget.FrameLayout.LayoutParams(-2, -2, android.view.Gravity.CENTER)); setContentView(f); }, 600);
     Motor.hent(this).vurder("link", u.toString(), null, r -> {
       String v = r == null ? "" : r.optString("niveau");
