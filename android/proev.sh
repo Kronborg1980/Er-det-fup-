@@ -50,6 +50,8 @@ adb emu gsm call +447700900123; vent 'Udenlandsk nummer'; sig $? 'udenlandsk opk
 echo '--- fjernstyring'
 adb shell settings put secure enabled_accessibility_services com.eksempel.fjern/.Styr; [ $U = let ] && adb emu gsm call 12345678; vent 'kan nu styre telefonen'; sig $? 'program, der kan styre skærmen, giver advarsel'
 
+adb emu gsm cancel 12345678 >/dev/null; sleep 2 # læg på, så næste udgave starter uden et opkald i gang
+
 echo '--- genstart af appen'
 adb shell am start -W -n $P/$K.MainActivity --es side vagt >/dev/null; sleep 5; billede 7vagt
 adb logcat -d | grep -E "FATAL|AndroidRuntime|chromium.*(Error|Uncaught)" | grep -vi 'gms' | head -20
