@@ -68,6 +68,7 @@ body:not(.hjem) #himmel{display:none}
 .kugle{flex:none;display:flex!important;align-items:center;justify-content:center;gap:5px;width:66px;height:66px;margin:0!important;border-radius:50%;background:radial-gradient(circle at 32% 26%,#fff,#b79bff 34%,#3a7dff 68%,#0b2f6b);box-shadow:0 0 30px -4px #b79bff,inset 0 -8px 16px #06204a}.kugle i{width:5px;height:24px;border-radius:3px;background:#fff;animation:tale 1.3s ease-in-out infinite}.kugle i:nth-child(2){animation-delay:.18s}.kugle i:nth-child(3){animation-delay:.36s}@keyframes tale{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
 #skan{animation:skan 3.6s ease-in-out infinite}@keyframes skan{0%,100%{transform:translateY(0)}50%{transform:translateY(62px)}}
 #husk{margin:28px 0 0;padding:0;list-style:none;display:grid;gap:12px}#husk li{display:grid;grid-template-columns:36px 1fr;gap:14px;align-items:center;padding:16px;border:1.5px solid var(--kant);border-radius:22px;background:var(--glas)}
+#ny{--l1:#8ffbe6;--l2:#3aa0ff;border-radius:30px;padding:22px 20px;margin:0 0 16px;box-shadow:0 0 50px -12px #19f0cd}#ny[hidden]{display:none}#ny ul{margin:0 0 14px;padding-left:22px}#ny ol{margin:16px 0 0;padding-left:26px;display:grid;gap:8px}
 #vagtlinje{--l1:#19f0cd;display:grid;grid-template-columns:20px 1fr;gap:16px;align-items:center;width:100%;min-height:68px;margin:0 0 14px;padding:12px 22px;border-radius:999px;font-weight:700;text-align:left}#vagtlinje[hidden]{display:none}#vagtlinje.fra{--l1:#ff5470;--l2:#ffb31f}
 #vagtlinje i{width:18px;height:18px;border-radius:50%;background:var(--l1);box-shadow:0 0 14px 3px var(--l1);animation:blink 2.2s ease-in-out infinite}
 </style>
@@ -100,6 +101,7 @@ body:not(.hjem) #himmel{display:none}
 
 <main>
 <section data-v="hjem" class="vis">
+  <div id="ny" class="led" hidden></div>
   <button type="button" id="vagtlinje" class="led" data-til="vagt" hidden></button>
   <div id="fliser">
     <button type="button" class="stor bred led" data-til="besked"><svg class="bil" viewBox="0 0 146 146" fill="none" aria-hidden="true"><defs><linearGradient id="b1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7ffbe6"/><stop offset="1" stop-color="#1f8dff"/></linearGradient></defs><rect x="38" y="10" width="72" height="126" rx="16" fill="#04161d" stroke="url(#b1)" stroke-width="3"/><path d="M64 19h20" stroke="#7ffbe6" stroke-width="3" stroke-linecap="round"/><path d="M48 36h40a8 8 0 0 1 8 8v16a8 8 0 0 1-8 8H60l-12 9z" fill="url(#b1)"/><path d="M57 47h28M57 57h18" stroke="#04161d" stroke-width="4" stroke-linecap="round"/><path d="M100 84H68a7 7 0 0 0-7 7v13a7 7 0 0 0 7 7h22l10 7z" fill="#ffffff2e" stroke="#ffffff80" stroke-width="2"/><g id="skan"><path d="M26 34h96" stroke="#ff5470" stroke-width="3.5" stroke-linecap="round"/><path d="M34 34h80v-16H34z" fill="#ff5470" opacity=".22"/></g></svg><div><b>Jeg har fået en besked</b><span>Sms, mail eller link</span></div></button>
@@ -402,13 +404,21 @@ globalThis.fupModtag = async o => { if (o.side) return til(o.side); if (o.slags 
   if (o.slags === 'opkald') { $('nr').value = Fup.visNr(Fup.rensNr(o.tekst || '')); if (o.fra) $('hvem').value = o.fra; return til('opkald'); }
   if (o.tekst) { await ordKlar(); $('tekst').value = o.tekst; tjekBesked(false, { fra: o.fra, link: o.slags === 'link' ? o.tekst : null }); } };
 
+// ---------- ny udgave af appen ----------
+// Adressen på filen står fast her. Kun versionsnummeret og nyhederne hentes, så ingen kan sende folk et andet sted hen.
+const NY = 'https://raw.githubusercontent.com/Kronborg1980/Er-det-fup-/hent/version.json', FIL = 'https://github.com/Kronborg1980/Er-det-fup-/raw/hent/er-det-fup-let.apk';
+async function seEfterNy() { if (!A) return; const s = JSON.parse(A.status()); if (s.udgave !== 'let') return; let v; try { v = await (await fetch(NY, { cache: 'no-store', signal: AbortSignal.timeout(8000) })).json(); } catch { return; } if (!(Number(v?.kode) > s.kode)) return;
+  const samme = !v.signatur || !s.signatur || v.signatur === s.signatur, nyt = (Array.isArray(v.nyt) ? v.nyt : []).slice(0, 5).map(x => `<li>${e(String(x).slice(0, 120))}</li>`).join(''); $('ny').hidden = false;
+  $('ny').innerHTML = `<h2>Der er en ny udgave</h2>${nyt ? `<ul>${nyt}</ul>` : ''}<button type="button" class="k" id="hentny">Hent den nye udgave</button><ol hidden>${samme ? '' : '<li><b>Afinstaller den gamle udgave først.</b> Det er kun nødvendigt denne ene gang.</li>'}<li>Vent, til filen er hentet.</li><li>Tryk på <b>Åbn</b>.</li><li>Tryk på <b>${samme ? 'Opdater' : 'Installer'}</b>.</li></ol>`;
+  $('hentny').onclick = () => { $('ny').querySelector('ol').hidden = false; $('hentny').textContent = 'Hent igen'; A.link(FIL); }; }
+
 // ---------- start: del fra andre apps (Android) og gem til brug uden net ----------
 async function start() { const p = new URLSearchParams(location.search), t = ['title', 'text', 'url'].map(k => p.get(k)).filter(Boolean).join('\n'); if (p.has('delt') || t) history.replaceState(null, '', location.pathname);
   if (p.has('delt')) { try { const c = await caches.open('fup-delt'), f = await c.match('billede'), d = await c.match('tekst'); await caches.delete('fup-delt'); til('besked'); vis(); if (f) return medBillede(await f.blob()); if (d) { $('tekst').value = await d.text(); return tjekBesked(); } } catch { } } else if (t) { $('tekst').value = t; return tjekBesked(); }
   vis(); }
 if (!A && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
 globalThis.claude?.hot?.snapshot?.(() => ({ t: $('tekst').value, n: $('nr').value }));
-fupStatus(); visVen(); if (globalThis.claude?.hot?.ready) claude.hot.ready(d => { if (d?.t) $('tekst').value = d.t; if (d?.n) $('nr').value = d.n; }); start();
+fupStatus(); seEfterNy(); visVen(); if (globalThis.claude?.hot?.ready) claude.hot.ready(d => { if (d?.t) $('tekst').value = d.t; if (d?.n) $('nr').value = d.n; }); start();
 }
 </script>
 </body>

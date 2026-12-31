@@ -23,7 +23,7 @@ public class MainActivity extends Activity {
 
   @SuppressLint({"SetJavaScriptEnabled", "JavascriptInterface"})
   @Override protected void onCreate(Bundle b) {
-    super.onCreate(b); Besked.kanaler(this); FrameLayout f = new FrameLayout(this); f.setBackgroundColor(Color.parseColor("#030d14")); w = new WebView(this); w.setBackgroundColor(Color.parseColor("#030d14")); f.addView(w); setContentView(f);
+    super.onCreate(b); Besked.kanaler(this); Udgave.start(this); FrameLayout f = new FrameLayout(this); f.setBackgroundColor(Color.parseColor("#030d14")); w = new WebView(this); w.setBackgroundColor(Color.parseColor("#030d14")); f.addView(w); setContentView(f);
     f.setOnApplyWindowInsetsListener((v, i) -> { if (Build.VERSION.SDK_INT >= 30) { android.graphics.Insets x = i.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime()); v.setPadding(x.left, x.top, x.right, x.bottom); return WindowInsets.CONSUMED; } v.setPadding(0, i.getSystemWindowInsetTop(), 0, i.getSystemWindowInsetBottom()); return i.consumeSystemWindowInsets(); });
     Web.saet(w); w.addJavascriptInterface(new Bro(), "FupAndroid");
     w.setWebViewClient(new WebViewClient() {
@@ -70,10 +70,14 @@ public class MainActivity extends Activity {
   }
   @Override public void onRequestPermissionsResult(int k, String[] p, int[] g) { if (klar) w.evaluateJavascript("window.fupStatus&&fupStatus()", null); }
 
+  /** Fingeraftryk af den nøgle, appen er underskrevet med. Er den nye udgave underskrevet anderledes, kan Android ikke opdatere. */
+  private String signatur() {
+    try { byte[] b = java.security.MessageDigest.getInstance("SHA-256").digest(getPackageManager().getPackageInfo(getPackageName(), PackageManager.GET_SIGNING_CERTIFICATES).signingInfo.getApkContentsSigners()[0].toByteArray()); StringBuilder s = new StringBuilder(); for (byte x : b) s.append(String.format("%02x", x)); return s.toString(); } catch (Exception e) { return ""; }
+  }
   boolean rolle(String r) { RoleManager m = getSystemService(RoleManager.class); return m.isRoleAvailable(r) && m.isRoleHeld(r); }
   private final class Bro {
     @JavascriptInterface public String status() {
-      try { String l = Settings.Secure.getString(getContentResolver(), "enabled_notification_listeners"); return new JSONObject().put("udgave", BuildConfig.FLAVOR).put("notis", Build.VERSION.SDK_INT < 33 || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED).put("besked", l != null && l.contains(getPackageName() + "/")).put("link", rolle(RoleManager.ROLE_BROWSER)).put("opkald", rolle(RoleManager.ROLE_CALL_SCREENING)).put("fjern", new JSONArray(Fjern.installeret(MainActivity.this))).put("log", new JSONArray(Besked.log(MainActivity.this))).toString(); } catch (JSONException e) { return "{}"; }
+      try { String l = Settings.Secure.getString(getContentResolver(), "enabled_notification_listeners"); return new JSONObject().put("udgave", BuildConfig.FLAVOR).put("kode", BuildConfig.VERSION_CODE).put("signatur", signatur()).put("notis", Build.VERSION.SDK_INT < 33 || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED).put("besked", l != null && l.contains(getPackageName() + "/")).put("link", rolle(RoleManager.ROLE_BROWSER)).put("opkald", rolle(RoleManager.ROLE_CALL_SCREENING)).put("fjern", new JSONArray(Fjern.installeret(MainActivity.this))).put("log", new JSONArray(Besked.log(MainActivity.this))).toString(); } catch (JSONException e) { return "{}"; }
     }
     @JavascriptInterface public void aabn(String k) { runOnUiThread(() -> { try {
       RoleManager m = getSystemService(RoleManager.class);

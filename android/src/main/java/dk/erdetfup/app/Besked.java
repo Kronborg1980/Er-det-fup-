@@ -11,15 +11,15 @@ final class Besked {
     NotificationManager m = c.getSystemService(NotificationManager.class);
     NotificationChannel f = new NotificationChannel("fare", "Fare", NotificationManager.IMPORTANCE_HIGH), p = new NotificationChannel("pas", "Pas på", NotificationManager.IMPORTANCE_HIGH), o = new NotificationChannel("opkald", "Når nogen ringer", NotificationManager.IMPORTANCE_HIGH);
     f.enableVibration(true); f.setVibrationPattern(new long[]{0, 500, 200, 500}); f.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC); o.setSound(null, null);
-    m.createNotificationChannel(f); m.createNotificationChannel(p); m.createNotificationChannel(o);
+    m.createNotificationChannel(new NotificationChannel("nyt", "Ny udgave af appen", NotificationManager.IMPORTANCE_DEFAULT)); m.createNotificationChannel(f); m.createNotificationChannel(p); m.createNotificationChannel(o);
   }
   static void vis(Context c, String kanal, String titel, String tekst, Intent aabn, long luk) {
     kanaler(c); boolean fare = kanal.equals("fare"); int id = (titel + tekst).hashCode();
     aabn.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-    Notification.Builder b = new Notification.Builder(c, kanal).setSmallIcon(R.drawable.ic_vagt).setColor(Color.parseColor(fare ? "#c4122f" : "#b87900")).setColorized(true).setContentTitle(titel).setContentText(tekst).setStyle(new Notification.BigTextStyle().bigText(tekst))
-      .setCategory(kanal.equals("opkald") ? Notification.CATEGORY_STATUS : Notification.CATEGORY_ERROR).setAutoCancel(true).setVisibility(Notification.VISIBILITY_PUBLIC).setContentIntent(PendingIntent.getActivity(c, id, aabn, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+    Notification.Builder b = new Notification.Builder(c, kanal).setSmallIcon(R.drawable.ic_vagt).setColor(Color.parseColor(fare ? "#c4122f" : kanal.equals("nyt") ? "#0a6b62" : "#b87900")).setColorized(true).setContentTitle(titel).setContentText(tekst).setStyle(new Notification.BigTextStyle().bigText(tekst))
+      .setCategory(kanal.equals("opkald") || kanal.equals("nyt") ? Notification.CATEGORY_STATUS : Notification.CATEGORY_ERROR).setAutoCancel(true).setVisibility(Notification.VISIBILITY_PUBLIC).setContentIntent(PendingIntent.getActivity(c, id, aabn, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
     if (luk > 0) b.setTimeoutAfter(luk);
-    c.getSystemService(NotificationManager.class).notify(id, b.build()); if (!kanal.equals("opkald")) husk(c, titel, fare);
+    c.getSystemService(NotificationManager.class).notify(id, b.build()); if (!kanal.equals("opkald") && !kanal.equals("nyt")) husk(c, titel, fare);
   }
   private static SharedPreferences lager(Context c) { return c.getSharedPreferences("vagt", 0); }
   static void husk(Context c, String titel, boolean fare) {

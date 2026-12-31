@@ -34,6 +34,12 @@ Vagten læser nye beskeder, når de lander, tjekker links, før de åbner, giver
 
 De færdige filer ligger i grenen [`byg`](../../tree/byg).
 
+## Nye udgaver
+
+Den lette app siger selv til, når der er en ny udgave. Hver gang `main` ændres og alle test er grønne, bliver appen lagt i grenen `hent` sammen med `version.json`. Det, der står i `android/nyt.txt`, bliver vist som nyheder.
+
+Det kræver den faste nøgle som hemmeligheden `SIGNERING` på GitHub. Uden den bliver der ikke udgivet noget. Mister man nøglen, kan de installerede apps ikke opdateres.
+
 ## Sådan afgør fællesskabet en sag
 
 - Man svarer på, hvad der skete. Man kan ikke bare stemme "farlig".

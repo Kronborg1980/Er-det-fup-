@@ -8,7 +8,12 @@ ryd() { adb shell service call notification 1 >/dev/null; sleep 1; }
 billede() { adb exec-out screencap -p > "$S/$1.png"; }
 top() { adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|ResumedActivity'; }
 
-adb install -r $APK || exit 1
+if [ $U = let ]; then # opdatering: gammel udgave først, ret en indstilling, og læg den nye ovenpå
+  adb install gammel.apk && adb shell pm grant $P android.permission.POST_NOTIFICATIONS && adb shell am start -W -n $P/$K.MainActivity >/dev/null; sleep 6
+  adb shell cmd jobscheduler run -f $P 77; for i in $(seq 15); do adb shell dumpsys notification --noredact | grep -q 'Der er en ny udgave' && break; sleep 1; done
+  if curl -sf https://raw.githubusercontent.com/Kronborg1980/Er-det-fup-/hent/version.json >/dev/null; then adb shell dumpsys notification --noredact | grep -q 'Der er en ny udgave'; sig $? 'gammel udgave siger til, at der er en ny'; adb exec-out screencap -p > $S/0nyudgave.png; else echo '      (intet udgivet endnu, så beskeden kan ikke prøves)'; fi
+fi
+adb install -r $APK; R=$?; sig $R 'kan lægges oven på den gamle'; [ $R = 0 ] || exit 1
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS
 [ $U = fuld ] && adb shell cmd notification allow_listener $P/$K.NotisVagt
 adb shell cmd role add-role-holder android.app.role.CALL_SCREENING $P
@@ -52,6 +57,7 @@ adb shell settings put secure enabled_accessibility_services com.eksempel.fjern/
 
 adb emu gsm cancel 12345678 >/dev/null; sleep 2 # læg på, så næste udgave starter uden et opkald i gang
 
+[ $U = let ] && { adb shell dumpsys package $P | grep -q 'versionCode=1 '; [ $? = 1 ]; sig $? 'versionen er ny efter opdatering'; }
 echo '--- genstart af appen'
 adb shell am start -W -n $P/$K.MainActivity --es side vagt >/dev/null; sleep 5; billede 7vagt
 adb logcat -d | grep -E "FATAL|AndroidRuntime|chromium.*(Error|Uncaught)" | grep -vi 'gms' | head -20

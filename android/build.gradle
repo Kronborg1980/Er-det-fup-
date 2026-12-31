@@ -6,10 +6,14 @@ def kopier = tasks.register('kopierApp', Sync) {
   from('vagt.html')
   into www.map { it.dir('www') }
 }
+// Den faste nøgle ligger som hemmelighed (SIGNERING) på GitHub: "<kodeord>.<PKCS12 i base64>". Uden den bruges en midlertidig nøgle.
+def noegle = System.getenv('SIGNERING')?.trim()
 android {
+  if (noegle) signingConfigs { fast { def f = new File(layout.buildDirectory.get().asFile, 'noegle.p12'); f.parentFile.mkdirs(); f.bytes = noegle.substring(noegle.indexOf('.') + 1).decodeBase64(); storeFile f; storeType 'PKCS12'; storePassword noegle.substring(0, noegle.indexOf('.')); keyPassword noegle.substring(0, noegle.indexOf('.')); keyAlias 'er-det-fup' } }
+  buildTypes { release { signingConfig noegle ? signingConfigs.fast : signingConfigs.debug }; debug { if (noegle) signingConfig signingConfigs.fast } }
   namespace 'dk.erdetfup.app'
   compileSdk 35
-  defaultConfig { applicationId 'dk.erdetfup.app'; minSdk 29; targetSdk 35; versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int); versionName "0.2.${versionCode}" }
+  defaultConfig { applicationId 'dk.erdetfup.app'; minSdk 29; targetSdk 35; versionCode((findProperty('kode') ?: System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int); versionName "0.2.${versionCode}" }
   // let:  kan hentes direkte fra nettet. Læser ikke notifikationer, for det spærrer Play Protect for uden for Play Butik.
   // fuld: til Play Butik. Læser også nye beskeder af sig selv.
   flavorDimensions = ['udgave']
@@ -17,6 +21,6 @@ android {
   buildFeatures { buildConfig true }
   compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
   sourceSets { main { assets.srcDirs = [www.get().asFile] } }
-  lint { abortOnError false }
+  lint { abortOnError false; checkReleaseBuilds false }
 }
 tasks.named('preBuild') { dependsOn kopier }

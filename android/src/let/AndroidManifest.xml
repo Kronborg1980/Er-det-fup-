@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kun den lette udgave opdaterer sig selv. Den fulde bliver opdateret af Play Butik. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+  <application><service android:name="dk.erdetfup.app.Opdatering" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="false"/></application>
+</manifest>

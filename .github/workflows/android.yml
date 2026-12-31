@@ -13,15 +13,20 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.11.1' }
       - run: node test/beskeder.mjs
-      - run: cd android && gradle --no-daemon -q assembleLetDebug assembleFuldDebug
-      - run: cp android/build/outputs/apk/fuld/debug/*.apk er-det-fup.apk && cp android/build/outputs/apk/let/debug/*.apk er-det-fup-let.apk && ls -la *.apk
+      - name: Byg begge udgaver, og en kunstigt gammel til at prøve opdateringen med
+        env: { SIGNERING: '${{ secrets.SIGNERING }}' }
+        run: |
+          cd android && gradle --no-daemon -q assembleLetRelease -Pkode=1 && cp build/outputs/apk/let/release/*.apk ../gammel.apk
+          gradle --no-daemon -q assembleLetRelease assembleFuldDebug && cd .. && cp android/build/outputs/apk/fuld/debug/*.apk er-det-fup.apk && cp android/build/outputs/apk/let/release/*.apk er-det-fup-let.apk && ls -la *.apk; rm -f android/build/noegle.p12
+          $(ls -d $ANDROID_HOME/build-tools/* | tail -1)/apksigner verify --print-certs er-det-fup-let.apk | grep -oE 'SHA-256 digest: [0-9a-f]+' | head -1 | cut -d' ' -f3 > signatur.txt; cat signatur.txt
+          [ -n "$SIGNERING" ] && echo ja > fast.txt || echo nej > fast.txt; echo "Fast nøgle: $(cat fast.txt)"
       - name: Den lette udgave må ikke bede om adgang, som Play Protect spærrer for
         run: |
           A=$(ls -d $ANDROID_HOME/build-tools/* | tail -1)/aapt
           $A dump xmltree er-det-fup-let.apk AndroidManifest.xml | grep -iE 'NOTIFICATION_LISTENER|ACCESSIBILITY|READ_SMS|RECEIVE_SMS' && exit 1
           $A dump xmltree er-det-fup.apk AndroidManifest.xml | grep -q NOTIFICATION_LISTENER && $A dump badging er-det-fup-let.apk | grep -E '^(package|uses-permission)'
       - uses: actions/upload-artifact@v4
-        with: { name: er-det-fup-android, path: '*.apk', retention-days: 30 }
+        with: { name: er-det-fup-android, path: "*.apk\nsignatur.txt\nfast.txt", retention-days: 30 }
   proev:
     needs: byg
     runs-on: ubuntu-latest
@@ -42,6 +47,12 @@ jobs:
       - name: Læg den færdige app og skærmbillederne i grenen "byg"
         if: always()
         run: |
-          mkdir ud && cp *.apk ud/ && cp -r skud ud/ || true
+          mkdir ud && cp er-det-fup*.apk ud/ && cp -r skud ud/ || true
           cd ud && git init -q -b byg && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -qm "Bygget fra ${{ github.sha }}" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" byg
+      - name: Udgiv den nye udgave, så appen selv giver besked
+        if: github.ref == 'refs/heads/main' && success()
+        run: |
+          [ "$(cat fast.txt)" = ja ] || { echo 'Ingen fast nøgle endnu, så der bliver ikke udgivet noget.'; exit 0; }
+          mkdir hent && cp er-det-fup-let.apk hent/ && jq -Rn --argjson kode ${{ github.run_number }} --arg signatur "$(cat signatur.txt)" --arg sha "$(sha256sum er-det-fup-let.apk | cut -d' ' -f1)" '{kode: $kode, signatur: $signatur, sha256: $sha, nyt: [inputs | select(length > 0)]}' android/nyt.txt > hent/version.json && cat hent/version.json
+          cd hent && git init -q -b hent && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com" && git add -A && git commit -qm "Udgave ${{ github.run_number }}" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" hent

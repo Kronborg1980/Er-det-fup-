@@ -1,0 +1,3 @@
+Spørg hjælperen: tal med appen om det, der er sket
+Familiens kodeord mod falske "hej mor"-beskeder
+Appen siger selv til, når der er en ny udgave
