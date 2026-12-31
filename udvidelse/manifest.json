@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Er det fup?",
+  "version": "0.1.0",
+  "description": "Stopper dig, før du åbner en falsk side, og viser vej til den rigtige.",
+  "icons": { "128": "ikon.png" },
+  "action": { "default_title": "Er det fup?", "default_popup": "lille.html" },
+  "permissions": ["storage", "webNavigation", "downloads", "scripting"],
+  "host_permissions": ["http://*/*", "https://*/*"],
+  "background": { "service_worker": "bag.js" },
+  "content_scripts": [{ "matches": ["http://*/*", "https://*/*"], "js": ["side.js"], "run_at": "document_start" }],
+  "web_accessible_resources": [{ "resources": ["stop.html"], "matches": ["http://*/*", "https://*/*"] }],
+  "content_security_policy": { "extension_pages": "script-src 'self'; object-src 'none'" }
+}

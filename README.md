@@ -1,0 +1,54 @@
+# Er det fup?
+
+Hjælper folk uden it-erfaring med at afgøre, om en besked, en mail, et link eller et opkald er svindel, og viser vej til det rigtige sted.
+
+| Mappe | Hvad det er |
+|---|---|
+| `app/` | Appen til telefonen (GitHub Pages) |
+| `app/motor.js` | Motoren, der vurderer. Bruges af alle tre dele |
+| `app/kendte.js` | Kendte firmaer med rigtige sider og telefonnumre. Ret her |
+| `app/konfig.js` | Navn og adresse på den fælles database |
+| `udvidelse/` | Udvidelse til Chrome og Edge på computeren |
+| `server/` | Den fælles database (Cloudflare Worker + D1) |
+| `test/` | Test af beskeder, regler, server og udvidelse |
+
+## Sæt den op
+
+1. På GitHub: vælg **Settings → Pages → Source: GitHub Actions**. Så udgives appen af sig selv.
+2. I Cloudflare: **Workers & Pages → Create → Import a repository**. Vælg repoet, og sæt **Root directory** til `server`. Databasen bliver oprettet automatisk.
+3. På Workeren under **Settings → Variables and Secrets** tilføjer du to hemmelige værdier (type *Secret*):
+   - `SALT`: en lang, tilfældig tekst. Må ikke ændres senere.
+   - `ADMIN_KEY`: en anden lang tekst på mindst 16 tegn. Bruges, når du afgør tvivlssager.
+4. Skriv Workerens adresse i `app/konfig.js` under `api`.
+
+Udvidelsen: hent `udvidelse.zip` fra siden, pak den ud, åbn `chrome://extensions`, slå **Udviklertilstand** til, og vælg **Indlæs upakket**.
+
+## Sådan afgør fællesskabet en sag
+
+- Man svarer på, hvad der skete. Man kan ikke bare stemme "farlig".
+- Noget bliver kun markeret som farligt, når mindst 5 uafhængige mennesker har oplevet svindel, mindst 90 % er enige, der er tekniske tegn på svindel, og meldingerne er kommet over mindst 2 dage (eller siden står på en international svindelliste).
+- Kendte firmaer kan aldrig stemmes farlige. Rapporterne bliver læst af et menneske.
+- "Jeg er utilfreds med firmaet" tæller ikke. Reklame bliver til "irriterende, ikke farlig".
+- Et telefonnummer kan aldrig stemmes farligt, fordi numre kan forfalskes og tilhøre en uskyldig.
+- Er folk uenige, eller mangler der bevis, afgør et menneske sagen.
+
+Reglerne står i `server/src/regler.js`.
+
+## Privatliv
+
+- Beskeder og billeder bliver læst på telefonen og sendes ingen steder.
+- Når appen slår op i den fælles liste, sender den kun de første 5 tegn af et fingeraftryk.
+- Mailadresser og telefonnumre gemmes kun som fingeraftryk, og der er ingen liste, man kan bladre i.
+
+## Hvad den ikke kan
+
+- Den kan ikke bevise, at noget er ægte. Den siger aldrig "sikker".
+- En app i browseren kan ikke holde øje med hele telefonen. Det kræver en rigtig Android-app.
+
+## Test
+
+`node test/beskeder.mjs` og `node test/regler.mjs` kører automatisk, hver gang du ændrer noget. `test/maaling.mjs` måler på lister over fup-links og almindelige sider, som man selv lægger i `data/`.
+
+## Andres arbejde
+
+Ordlisten bygger på [Stavekontrolden](https://www.stavekontrolden.dk) (GPL 2.0/LGPL 2.1/MPL 1.1). Billedlæsning: [Tesseract.js](https://github.com/naptha/tesseract.js) (Apache 2.0). Skrift: Atkinson Hyperlegible (SIL OFL). Svindelliste: [phishunt.io](https://phishunt.io) (CC0).

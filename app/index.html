@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<title>Er det fup?</title>
+<meta name="claude:search" content="En dansk app med store knapper, der hjælper folk uden it-erfaring med at afgøre, om en sms, mail, et link eller et opkald er svindel. Man viser en besked eller et billede, og siden svarer med rødt, gult eller blåt og viser vej til firmaets rigtige hjemmeside og telefonnummer. Mørk natblå baggrund med et fyrtårn. Fupscanner, phishing-tjekker.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#06262f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="ikon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:Hyper;src:url(skrift/400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Hyper;src:url(skrift/700.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{--nat:#06262f;--hav:#0b4452;--lys:#fff;--blaek:#08222a;--sand:#eaf3f3;--gul:#ffc53d;--roed:#c4122f;--blaa:#0e5f8c;--ro:#0a6b62;--kant:#9db9bd}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:light;background:var(--nat);color:var(--lys);font:20px/1.45 Hyper,Verdana,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1{font-size:clamp(38px,10vw,54px);line-height:1.05;margin:0;letter-spacing:-.01em;text-wrap:balance}h2{font-size:26px;line-height:1.2;margin:0 0 12px}h3{font-size:21px;margin:0 0 6px}p{margin:0 0 14px}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}a{color:inherit}
+:focus-visible{outline:4px solid var(--gul);outline-offset:3px}
+.k{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:64px;padding:14px 20px;border:0;border-radius:16px;background:var(--blaek);color:#fff;font-weight:700;text-decoration:none;text-align:center}
+.k.lys{background:#fff;color:var(--blaek);box-shadow:inset 0 0 0 3px var(--blaek)}.k.gul{background:var(--gul);color:var(--blaek)}.k svg{flex:none}
+.ark{background:var(--sand);color:var(--blaek);border-radius:26px;padding:22px 18px;margin:0 0 16px}
+main{max-width:640px;margin:0 auto;padding:0 16px 48px}
+section[data-v]{display:none}section[data-v].vis{display:block}
+.stak{display:grid;gap:12px}.lille{font-size:17px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#himmel{position:relative;max-width:640px;margin:0 auto;height:clamp(230px,38vh,300px);overflow:hidden}
+#himmel svg{position:absolute;inset:0;width:100%;height:100%}
+#himmel h1{position:absolute;left:18px;top:26px;width:62%}
+#himmel p{position:absolute;left:18px;bottom:30px;width:56%;margin:0;font-size:21px}
+body:not(.hjem) #himmel{display:none}
+#top{display:none;max-width:640px;margin:0 auto;padding:12px 16px}
+body:not(.hjem) #top{display:block}
+#top button{display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:8px 22px 8px 14px;border:3px solid #fff;border-radius:16px;background:none;color:#fff;font-weight:700}
+.stor{display:grid;grid-template-columns:64px 1fr;gap:16px;align-items:center;width:100%;min-height:104px;padding:16px;border:0;border-radius:22px;background:#fff;color:var(--blaek);text-align:left}
+.stor b{display:block;font-size:24px;line-height:1.15}.stor span{font-size:18px}.stor i{display:grid;place-items:center;width:64px;height:64px;border-radius:18px;background:var(--hav)}
+.stor.nu{background:var(--gul)}.stor.nu i{background:var(--blaek)}
+#husk{margin:26px 2px 0;padding:0;list-style:none;display:grid;gap:14px}#husk li{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start}#husk svg{margin-top:2px}
+</style>
+<header id="himmel">
+  <svg viewBox="0 0 400 280" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06262f"/><stop offset="1" stop-color="#0d5361"/></linearGradient>
+      <linearGradient id="a1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#19b3a6" stop-opacity="0"/><stop offset=".5" stop-color="#2fd0bd" stop-opacity=".5"/><stop offset="1" stop-color="#1c8fb8" stop-opacity="0"/></linearGradient>
+      <linearGradient id="st" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#ffd976" stop-opacity=".95"/><stop offset="1" stop-color="#ffd976" stop-opacity="0"/></linearGradient>
+      <linearGradient id="t" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#f1f5f3"/><stop offset="1" stop-color="#b4c9ca"/></linearGradient>
+      <linearGradient id="r" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e2324b"/><stop offset=".55" stop-color="#c4122f"/><stop offset="1" stop-color="#860c20"/></linearGradient>
+      <clipPath id="taarn"><path d="M308 96h34l13 150h-60z"/></clipPath>
+    </defs>
+    <rect width="400" height="280" fill="url(#n)"/>
+    <path d="M-10 92C70 40 150 120 240 66S390 40 420 70v34C360 78 320 96 250 112S90 104-10 140z" fill="url(#a1)"/>
+    <path d="M-10 60C90 20 180 78 260 34s120-20 160 0v16C360 34 310 56 260 66S90 60-10 92z" fill="url(#a1)" opacity=".6"/>
+    <path id="straale" d="M322 78L-40 20V176z" fill="url(#st)" opacity=".42"/>
+    <path d="M0 214c60-10 110 6 170 0s150-12 230-4v70H0z" fill="#0a3f4c"/><path d="M0 238c80-10 140 8 220 0s130-6 180 0v42H0z" fill="#08313c"/>
+    <path d="M250 262c14-24 44-28 74-28s56 8 76 24v22H238z" fill="#041a21"/>
+    <g clip-path="url(#taarn)"><path d="M290 90h70v160h-70z" fill="url(#t)"/><path d="M290 126h70v30h-70zM290 188h70v32h-70z" fill="url(#r)"/></g>
+    <rect x="300" y="88" width="50" height="9" rx="3" fill="#041a21"/><rect x="311" y="64" width="28" height="25" fill="#ffd976"/><path d="M311 64h28v25h-28zM325 64v25" fill="none" stroke="#041a21" stroke-width="3"/><path d="M305 65l20-18 20 18z" fill="#c4122f"/><circle cx="325" cy="45" r="3.5" fill="#c4122f"/>
+    <path d="M318 246v-20a7 7 0 0 1 14 0v20z" fill="#041a21"/>
+  </svg>
+  <h1 data-navn>Er det fup?</h1>
+  <p>Tryk på det, der er sket.</p>
+</header>
+<div id="top"><button type="button" id="tilbage"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M17 5l-9 9 9 9"/></svg>Tilbage</button></div>
+
+<main>
+<section data-v="hjem" class="vis">
+  <div class="stak">
+    <button class="stor" data-til="besked"><i><svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"><path d="M5 8h30v20H19l-8 7v-7H5z"/><path d="M12 15h16M12 21h10" stroke-linecap="round"/></svg></i><div><b>Jeg har fået en besked</b><span>Sms, mail eller link</span></div></button>
+    <button class="stor" data-til="opkald"><i><svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"><path d="M9 5l7 1 2 8-4 4c2 4 4 6 8 8l4-4 8 2 1 7c-1 3-3 4-6 4C17 34 6 23 5 11c0-3 1-5 4-6z"/></svg></i><div><b>Nogen har ringet til mig</b><span>Banken, politiet eller andre</span></div></button>
+    <button class="stor nu" data-til="hjaelp"><i><svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#ffc53d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5l17 30H3z"/><path d="M20 16v9M20 30v.5"/></svg></i><div><b>Jeg er kommet til at trykke</b><span>Hvad gør jeg nu?</span></div></button>
+    <button class="stor" data-til="find"><i><svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><circle cx="17" cy="17" r="11"/><path d="M25 25l10 10"/></svg></i><div><b>Find det rigtige sted</b><span>Rigtig hjemmeside og nummer</span></div></button>
+  </div>
+  <ul id="husk">
+    <li><svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="17" fill="#ffc53d"/><path d="M10 10l14 14M24 10L10 24" stroke="#08222a" stroke-width="4" stroke-linecap="round"/></svg><div>Ringer nogen dig op, så giv <b>aldrig</b> en kode, brug ikke MitID, og flyt ikke penge.</div></li>
+    <li><svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="17" fill="#ffc53d"/><path d="M10 10l14 14M24 10L10 24" stroke="#08222a" stroke-width="4" stroke-linecap="round"/></svg><div>At de kender dit CPR-nummer, beviser <b>ingenting</b>. Millioner af numre er lækket.</div></li>
+  </ul>
+  <div id="ven" style="margin-top:26px"></div>
+</section>
+
+<style>
+.valg{display:grid;gap:12px;margin-bottom:18px}
+textarea,input[type=text],input[type=tel],input[type=search]{width:100%;padding:14px;border:3px solid var(--kant);border-radius:16px;background:#fff;color:var(--blaek);font-size:20px}textarea{min-height:170px;resize:vertical}
+label.f{display:block;font-weight:700;margin:0 0 8px}
+#laeser{display:none;margin-bottom:16px}#laeser.vis{display:block}#laeser div{height:18px;border-radius:9px;background:#c9dcde;overflow:hidden}#laeser div i{display:block;height:100%;width:3%;background:var(--ro);transition:width .3s}
+.eks{display:flex;flex-wrap:wrap;gap:10px}.eks button{min-height:48px;padding:8px 16px;border:2px solid var(--kant);border-radius:14px;background:none;color:inherit;font-size:17px}
+.skjult{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+</style>
+<section data-v="besked">
+  <div class="ark">
+    <h2>Vis mig beskeden</h2>
+    <p>Tryk ikke på noget i den endnu.</p>
+    <div class="valg">
+      <button class="k" type="button" data-foto="kamera"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M3 9h6l3-4h8l3 4h6v17H3z"/><circle cx="16" cy="17" r="5"/></svg>Tag et billede</button>
+      <button class="k lys" type="button" data-foto="galleri"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><rect x="3" y="5" width="26" height="22" rx="3"/><path d="M4 24l8-9 6 6 4-4 6 7"/></svg>Vælg et skærmbillede</button>
+    </div>
+    <div id="laeser" role="status"><p>Læser billedet. Det bliver på din telefon.</p><div><i></i></div></div>
+    <label class="f" for="tekst">Eller sæt teksten ind her</label>
+    <textarea id="tekst" autocomplete="off" spellcheck="false"></textarea>
+    <div class="stak" style="margin-top:12px"><button class="k gul" type="button" id="tjek">Tjek beskeden</button></div>
+  </div>
+  <div class="lille"><p>Prøv med et eksempel:</p><div class="eks" id="eks"></div>
+  <p style="margin-top:18px">Har du mailen som fil (.eml)? Så kan jeg også se, om afsenderen er forfalsket. <button type="button" id="eml" style="background:none;border:0;padding:8px 0;text-decoration:underline;font-weight:700">Åbn mailfil</button></p></div>
+</section>
+
+<style>
+.hak{display:grid;gap:10px;margin-bottom:18px}.hak label{display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:center;min-height:64px;padding:10px 14px;border:3px solid var(--kant);border-radius:16px;background:#fff;cursor:pointer}
+.hak input{appearance:none;width:38px;height:38px;margin:0;border:3px solid var(--blaek);border-radius:10px;background:#fff}.hak input[type=radio]{border-radius:50%}.hak input:checked{background:var(--blaek) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23ffc53d' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17l6 6L25 9'/%3E%3C/svg%3E") center/cover}
+.hak label:has(input:checked){border-color:var(--blaek);background:#fff7e0}
+select{width:100%;min-height:64px;padding:12px 14px;border:3px solid var(--kant);border-radius:16px;background:#fff;color:var(--blaek);font-weight:700}
+.raab{background:var(--gul);color:var(--blaek);border-radius:22px;padding:18px;margin-bottom:16px}.raab b{display:block;font-size:26px;line-height:1.15;margin-bottom:4px}.raab p{margin:0}
+</style>
+<section data-v="opkald">
+  <div class="raab"><b>Er de i røret nu? Læg på.</b><p>Det er ikke uhøfligt. En rigtig bank forstår det.</p></div>
+  <div class="ark">
+    <label class="f" for="hvem">Hvem sagde de, at de var?</label>
+    <select id="hvem"></select>
+    <label class="f" for="nr" style="margin-top:20px">Hvilket nummer ringede?</label>
+    <input id="nr" type="tel" inputmode="tel" autocomplete="off" placeholder="F.eks. 12 34 56 78">
+    <button class="k lys" type="button" data-foto="nummer" style="margin:12px 0 22px">Tag et billede af nummeret</button>
+    <h3>Hvad ville de have?</h3>
+    <div class="hak" id="bedt"></div>
+    <button class="k gul" type="button" id="tjekopkald">Tjek opkaldet</button>
+  </div>
+</section>
+
+<style>
+#dom{border-radius:26px;padding:26px 20px;margin-bottom:16px;color:#fff;background:var(--blaa)}#dom.farlig{background:var(--roed)}#dom.pas{background:var(--gul);color:var(--blaek)}#dom.kendt{background:var(--ro)}#dom.spam{background:#3d4f55}
+#dom svg{display:block;margin-bottom:12px}#dom h1{font-size:clamp(34px,9.4vw,48px);margin-bottom:12px}#dom p{font-size:22px;margin:0}#dom:focus{outline:none}
+#andre:empty,#kvit:empty{display:none}#grunde{margin:0;padding:0;list-style:none}#grunde li{padding:14px 0;border-top:2px solid #c9dcde;overflow-wrap:anywhere}#grunde li:first-child{border-top:0;padding-top:0}
+details summary{min-height:48px;padding:12px 0;font-weight:700;cursor:pointer}#laest{white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px;background:#fff;border-radius:12px;padding:12px}
+</style>
+<section data-v="svar">
+  <div id="dom" tabindex="-1"></div>
+  <div class="ark" id="sted" hidden></div>
+  <div class="ark" id="hvorfor"><h2>Hvorfor siger jeg det?</h2><ul id="grunde"></ul><p id="andre" class="lille" style="margin:14px 0 0"></p></div>
+  <div class="stak" id="mere"></div>
+</section>
+
+<section data-v="hjaelp">
+  <div class="raab"><b>Træk vejret. Vi tager det skridt for skridt.</b><p>Vælg det, der er sket. Jo før du ringer, jo bedre.</p></div>
+  <div class="ark"><div class="hak" id="sket"></div><div id="trin"></div></div>
+</section>
+
+<style>
+#trin ol{margin:0;padding:0;list-style:none;counter-reset:t;display:grid;gap:18px}#trin li{counter-increment:t;display:grid;grid-template-columns:44px 1fr;gap:12px}#trin li::before{content:counter(t);display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--blaek);color:#fff;font-weight:700}#trin .k{margin-top:10px}
+#liste{display:grid;gap:12px;margin-top:16px}.firma{background:#fff;border-radius:18px;padding:16px}.firma h3{font-size:24px}.firma .stak{margin-top:10px}.firma p{margin:0;font-size:18px}
+</style>
+<section data-v="find">
+  <div class="ark"><h2>Det rigtige sted</h2><p>Skriv navnet. Så viser jeg den rigtige side og det rigtige nummer.</p>
+  <label class="f" for="soeg">Hvem leder du efter?</label><input id="soeg" type="search" placeholder="F.eks. Nordea, skat eller Netflix" autocomplete="off"><div id="liste"></div></div>
+</section>
+
+<section data-v="meld">
+  <div class="ark"><h2>Meld den, så andre bliver advaret</h2><p id="hvad" style="overflow-wrap:anywhere"></p><h3>Hvad skete der?</h3><div class="hak" id="haendelse"></div><button class="k gul" type="button" id="send">Send</button><p id="kvit" role="status" style="margin:16px 0 0"></p></div>
+  <div class="lille"><h3>Ingen kan sværte en side til alene</h3><p>Der skal mindst fem forskellige mennesker til, og der skal også være tekniske tegn på svindel. Kendte firmaer kan ikke stemmes farlige. Dårlig service og irriterende reklamer tæller ikke som svindel.</p></div>
+</section>
+
+<section data-v="ven">
+  <div class="ark"><h2>En, du stoler på</h2><p>Skriv navn og nummer på en, du kan ringe til, når du er i tvivl. Det bliver kun gemt på din telefon.</p>
+  <label class="f" for="vnavn">Navn</label><input id="vnavn" type="text" autocomplete="off"><label class="f" for="vnr" style="margin-top:14px">Telefonnummer</label><input id="vnr" type="tel" autocomplete="off"><button class="k gul" type="button" id="gemven" style="margin-top:16px">Gem</button></div>
+</section>
+</main>
+<input class="skjult" id="fkamera" type="file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true"><input class="skjult" id="fgalleri" type="file" accept="image/*" tabindex="-1" aria-hidden="true"><input class="skjult" id="feml" type="file" accept=".eml,.msg,.txt,message/rfc822" tabindex="-1" aria-hidden="true">
+
+<script src="konfig.js"></script>
+<script src="kendte.js"></script>
+<script src="motor.js"></script>
+<script src="ord.js" async></script>
+<script>
+{
+const $ = i => document.getElementById(i), K = globalThis.FupKonfig || {}, API = (K.api || '').replace(/\/$/, '');
+const e = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const gem = { hent(k) { try { return JSON.parse(localStorage.getItem('fup.' + k)); } catch { return null; } }, saet(k, v) { try { localStorage.setItem('fup.' + k, JSON.stringify(v)); return true; } catch { return false; } } };
+if (K.navn) { document.title = K.navn; document.querySelectorAll('[data-navn]').forEach(x => x.textContent = K.navn); }
+const nb = s => e(s).replace(/(\d) (?=\d)/g, '$1&nbsp;');
+const tlf = n => 'tel:' + (/^\+/.test(n) || n.replace(/\D/g, '').length < 8 ? '' : '+45') + n.replace(/[^\d+]/g, '');
+const IK = { tlf: '<svg width="28" height="28" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"><path d="M9 5l7 1 2 8-4 4c2 4 4 6 8 8l4-4 8 2 1 7c-1 3-3 4-6 4C17 34 6 23 5 11c0-3 1-5 4-6z"/></svg>' };
+const ring = (navn, nr, kl = '') => `<a class="k ${kl}" href="${e(tlf(nr))}">${IK.tlf}<span>Ring til ${e(navn)}<br>${nb(nr)}</span></a>`;
+const gaa = (tekst, u, kl = '') => `<a class="k ${kl}" href="${e(u)}" target="_blank" rel="noopener noreferrer">${e(tekst)}</a>`;
+
+// ---------- sider ----------
+const SIDER = [...document.querySelectorAll('section[data-v]')].map(s => s.dataset.v); let sidste = null;
+function vis() { let v = location.hash.slice(1); if (!SIDER.includes(v) || ((v === 'svar' || v === 'meld') && !sidste)) v = 'hjem'; document.body.classList.toggle('hjem', v === 'hjem'); document.querySelectorAll('section[data-v]').forEach(s => s.classList.toggle('vis', s.dataset.v === v)); scrollTo(0, 0); if (v === 'svar') $('dom').focus({ preventScroll: true }); try { speechSynthesis.cancel(); } catch { } if (v === 'hjem') visVen(); }
+const til = v => { if (location.hash.slice(1) === v) vis(); else location.hash = v; };
+addEventListener('hashchange', vis); $('tilbage').onclick = () => { const v = location.hash.slice(1); til(v === 'meld' ? 'svar' : v === 'svar' ? (sidste?.slags === 'opkald' ? 'opkald' : 'besked') : 'hjem'); };
+document.addEventListener('click', ev => { const b = ev.target.closest('[data-til]'); if (b) til(b.dataset.til); });
+
+// ---------- en, du stoler på ----------
+function visVen() { const v = gem.hent('ven'); $('ven').innerHTML = v?.nr ? ring(v.navn || 'din hjælper', v.nr, 'lys') + '<button type="button" data-til="ven" style="background:none;border:0;color:#fff;text-decoration:underline;min-height:48px;padding:8px 2px">Ret navn eller nummer</button>' : '<button class="k lys" type="button" data-til="ven">Tilføj en, du stoler på</button>'; $('vnavn').value = v?.navn || ''; $('vnr').value = v?.nr || ''; }
+$('gemven').onclick = () => { const nr = $('vnr').value.trim(); gem.saet('ven', nr ? { navn: $('vnavn').value.trim(), nr } : null); til('hjem'); };
+
+// ---------- billede til tekst (alt sker på telefonen) ----------
+let laeser = null; const baand = p => { $('laeser').classList.add('vis'); $('laeser').querySelector('i').style.width = Math.max(3, p) + '%'; };
+const script = s => new Promise((ok, nej) => { const x = document.createElement('script'); x.src = s; x.onload = ok; x.onerror = nej; document.head.append(x); });
+async function klarLaeser() {
+  if (laeser) return laeser; baand(4); if (!globalThis.Tesseract) await script('ocr/tesseract.min.js'); baand(10);
+  const her = f => new URL('ocr/' + f, location.href).href;
+  return laeser = await Tesseract.createWorker('dan', 1, { langPath: her('').replace(/\/$/, ''), workerPath: her('worker.min.js'), corePath: her('kerne.js'), workerBlobURL: false, cacheMethod: 'none', logger: m => { if (m.status === 'recognizing text') baand(35 + 65 * m.progress); } });
+}
+async function klargoer(fil) { // gråtoner, jævn belysning og passende størrelse, så fotos af en skærm også kan læses
+  const b = await createImageBitmap(fil), s = Math.min(2.5, Math.max(0.2, (b.width > b.height ? 2200 : 1600) / b.width)), w = Math.round(b.width * s), h = Math.round(b.height * s), c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(b, 0, 0, w, h); const d = x.getImageData(0, 0, w, h), p = d.data, g = new Float32Array(w * h); let sum = 0;
+  for (let i = 0; i < g.length; i++) { g[i] = .3 * p[i * 4] + .59 * p[i * 4 + 1] + .11 * p[i * 4 + 2]; sum += g[i]; } if (sum / g.length < 105) for (let i = 0; i < g.length; i++) g[i] = 255 - g[i];
+  const I = new Float64Array((w + 1) * (h + 1)), r = Math.round(Math.max(24, w / 28)); for (let y = 0; y < h; y++) { let l = 0; for (let i = 0; i < w; i++) { l += g[y * w + i]; I[(y + 1) * (w + 1) + i + 1] = I[y * (w + 1) + i + 1] + l; } }
+  for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) { const a = Math.max(0, i - r), z = Math.min(w, i + r), o = Math.max(0, y - r), u = Math.min(h, y + r), m = (I[u * (w + 1) + z] - I[o * (w + 1) + z] - I[u * (w + 1) + a] + I[o * (w + 1) + a]) / ((z - a) * (u - o)), v = Math.max(0, Math.min(255, 255 * (g[y * w + i] / Math.max(40, m) - .35) / .6)), j = (y * w + i) * 4; p[j] = p[j + 1] = p[j + 2] = v; }
+  x.putImageData(d, 0, 0); return c;
+}
+async function laes(fil) { const w = await klarLaeser(), c = await klargoer(fil), r = await w.recognize(c); $('laeser').classList.remove('vis'); return r.data.text.replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim(); }
+globalThis.fupLaes = laes;
+let fotoTil = 'besked';
+document.addEventListener('click', ev => { const b = ev.target.closest('[data-foto]'); if (!b) return; fotoTil = b.dataset.foto === 'nummer' ? 'nummer' : 'besked'; $(b.dataset.foto === 'galleri' ? 'fgalleri' : 'fkamera').click(); });
+async function medBillede(fil) {
+  if (!fil) return; const felt = fotoTil === 'nummer' ? $('nr') : $('tekst');
+  if (fotoTil === 'nummer') felt.placeholder = 'Læser billedet …'; else $('laeser').scrollIntoView({ block: 'center' });
+  try { const t = await laes(fil);
+    if (fotoTil === 'nummer') { const m = t.match(/(?:\+|00)?\d(?:[ .\-]?\d){7,13}/); felt.value = m ? Fup.visNr(Fup.rensNr(m[0])) : ''; felt.placeholder = m ? '' : 'Jeg kunne ikke læse det. Skriv det her.'; return; }
+    felt.value = t; if (t.replace(/\W/g, '').length < 8) { fortael('Jeg kunne ikke læse teksten. Prøv igen tættere på, i godt lys og uden at ryste.'); return; } tjekBesked(true);
+  } catch (x) { console.error(x); $('laeser').classList.remove('vis'); fortael('Billedet kunne ikke læses her. Skriv eller sæt teksten ind i feltet i stedet.'); }
+}
+const fortael = t => { $('laeser').classList.remove('vis'); let p = $('besked-info'); if (!p) { p = document.createElement('p'); p.id = 'besked-info'; p.className = 'raab'; $('laeser').after(p); } p.textContent = t; p.scrollIntoView({ block: 'center' }); };
+for (const i of ['fkamera', 'fgalleri']) $(i).onchange = ev => { const f = ev.target.files[0]; ev.target.value = ''; medBillede(f); };
+$('eml').onclick = () => $('feml').click(); $('feml').onchange = async ev => { const f = ev.target.files[0]; ev.target.value = ''; if (f) { $('tekst').value = new TextDecoder().decode(await f.arrayBuffer()); tjekBesked(); } };
+
+// ---------- tjek ----------
+const EKS = [['Falsk Netflix', 'Fra: Netflix <service@netflix-konto.click>\n\nDin betaling blev afvist. Opdater dine betalingsoplysninger inden 48 timer, ellers bliver dit abonnement lukket: https://netflix-konto.click/login'], ['Falsk bank', 'Hej. Vi har registreret en mistænkelig overførsel på 14.500 kr. Ring straks til din bankrådgiver på 12 34 56 78 for at stoppe den.\nHilsen Nordea'], ['Falsk told', 'Din pakke er tilbageholdt i tolden. Der mangler at blive betalt 24,95 kr. Betal her: https://told-dk.info/betal'], ['Ægte sms', 'Husk din tid hos tandlægen i morgen kl. 10.15. Kan du ikke komme, så ring på 12 34 56 78.']];
+$('eks').innerHTML = EKS.map((x, i) => `<button type="button" data-eks="${i}">${x[0]}</button>`).join(''); $('eks').onclick = ev => { const b = ev.target.closest('[data-eks]'); if (b) { $('tekst').value = EKS[b.dataset.eks][1]; tjekBesked(); } };
+function tjekBesked(billede = false) { const t = $('tekst').value.trim(); if (!t) { fortael('Der står ikke noget endnu. Tag et billede, eller sæt teksten ind.'); return; } $('besked-info')?.remove(); sidste = Fup.besked(t, { billede }); sidste.raa = t; sidste.billede = billede; tegnSvar(); til('svar'); spoergAndre(); }
+$('tjek').onclick = () => tjekBesked();
+$('hvem').innerHTML = '<option value="">Det ved jeg ikke</option>' + ['bank', 'politi', 'stat', 'pakke', 'tele', 'konto', 'betaling'].map(ty => Fup.alleSteder().filter(s => s.type === ty).map(s => `<option>${e(s.n)}</option>`).join('')).join('') + '<option value="andet">En anden</option>';
+const BEDT = [['mitid', 'Min kode eller mit MitID'], ['flyt', 'At jeg skulle flytte penge'], ['hent', 'Komme og hente kort eller penge'], ['fjern', 'At jeg skulle hente et program'], ['kort', 'Mit kortnummer eller pinkode'], ['skynd', 'At jeg skulle skynde mig'], ['hemmelig', 'At jeg ikke måtte sige det til nogen'], ['cpr', 'De kendte mit CPR-nummer']];
+$('bedt').innerHTML = BEDT.map(([k, t]) => `<label><input type="checkbox" id="b-${k}" value="${k}"><span>${t}</span></label>`).join('');
+$('tjekopkald').onclick = () => { sidste = Fup.opkald({ hvem: $('hvem').value, nummer: $('nr').value, bedt: [...$('bedt').querySelectorAll(':checked')].map(x => x.value) }); tegnSvar(); til('svar'); spoergAndre(); };
+
+const TEGN = { farlig: '<path d="M22 4h28l18 18v28L50 68H22L4 50V22z" fill="#fff"/><path d="M24 24l24 24M48 24L24 48" stroke="#c4122f" stroke-width="8" stroke-linecap="round"/>', pas: '<path d="M36 5l33 60H3z" fill="#08222a" stroke="#08222a" stroke-width="5" stroke-linejoin="round"/><path d="M36 26v18M36 55v.5" stroke="#ffc53d" stroke-width="8" stroke-linecap="round"/>', ukendt: '<circle cx="36" cy="36" r="33" fill="#fff"/><path d="M26 28c0-14 21-14 21 0 0 9-11 8-11 17M36 56v.5" fill="none" stroke="#0e5f8c" stroke-width="7" stroke-linecap="round"/>', kendt: '<circle cx="36" cy="36" r="33" fill="#fff"/><path d="M20 37l11 11 21-24" fill="none" stroke="#0a6b62" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>', spam: '<rect x="5" y="14" width="62" height="44" rx="6" fill="#fff"/><path d="M8 18l28 23 28-23" fill="none" stroke="#3d4f55" stroke-width="6"/>' };
+function ord_(x) { const op = x.slags === 'opkald';
+  if (x.niveau === 'farlig') return op ? ['Stop! Det ligner svindel.', 'Læg på. Ring ikke tilbage. Giv dem ingenting.'] : ['Stop! Det ligner fup.', 'Tryk ikke på noget. Svar ikke. Slet beskeden.'];
+  if (x.niveau === 'pas') return op ? ['Læg på, og ring selv op.', x.ring ? 'Så ved du, hvem du taler med.' : 'Find selv nummeret. Brug ikke det, de giver dig.'] : ['Pas på.', 'Noget er mistænkeligt. Tryk ikke på linket, og ring ikke til nummeret i beskeden.'];
+  if (x.niveau === 'kendt') return [`Linket går til ${x.host}.`, x.firma ? `Det er den rigtige side for ${x.firma}.` : 'Det er en kendt side.'];
+  if (x.niveau === 'spam') return ['Det ligner reklame.', 'Irriterende, men ikke farligt. Du kan bare slette den.'];
+  return ['Jeg fandt ingen tegn på fup.', 'Men jeg kan tage fejl. Er du i tvivl, så spørg en, du stoler på.']; }
+function tegnSvar() {
+  const x = sidste, [h, p] = ord_(x); $('dom').className = x.niveau; $('dom').innerHTML = `<svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true">${TEGN[x.niveau]}</svg><h1>${e(h)}</h1><p>${e(p)}</p>`;
+  const s = x.sted, b = $('sted'); b.hidden = !s || x.niveau === 'kendt' || (x.niveau === 'ukendt' && !x.firma);
+  if (s) b.innerHTML = `<h2>${x.slags === 'opkald' ? 'Ring selv op her' : 'Vil du være sikker?'}</h2><p>${x.slags === 'opkald' ? 'Brug kun de her veje, ikke det nummer, de gav dig.' : `Gå selv til ${e(s.n)}. Er der noget om det, står det der.`}</p><div class="stak">${s.ring ? ring(s.n, s.ring) : ''}${gaa(s.login ? `Log ind på den rigtige ${s.n}` : `Gå til den rigtige ${s.n}`, s.login || s.url, s.ring ? 'lys' : '')}${!s.ring ? gaa('Find deres telefonnummer', s.kontakt || s.url, 'lys') : ''}</div>${s.app ? `<p class="lille" style="margin:14px 0 0">Eller åbn ${e(s.app)}, hvis du har den.</p>` : ''}`;
+  const g = x.grunde.filter(g => x.niveau !== 'kendt' || g.p >= 20); $('grunde').innerHTML = (g.length ? g : [{ t: x.niveau === 'kendt' ? 'Adressen står på min liste over rigtige sider.' : 'Jeg kiggede på links, afsender, telefonnumre, stavning og ordvalg.' }]).slice(0, 3).map(g => `<li>${nb(g.t)}</li>`).join('') + (g.length > 3 ? `<li><details><summary>Vis ${g.length - 3} mere</summary>${g.slice(3).map(g => `<p>${nb(g.t)}</p>`).join('')}</details></li>` : '') + (x.billede ? `<li><details><summary>Se, hvad jeg læste på billedet</summary><div id="laest">${e(x.raa)}</div></details></li>` : '');
+  $('andre').textContent = ''; const v = gem.hent('ven'), kanTale = 'speechSynthesis' in globalThis, sms = `Kan du hjælpe mig? Er det her fup?\n\n${(x.raa || 'Jeg er blevet ringet op af ' + (x.firma || 'nogen') + (x.numre?.[0] ? ' fra ' + Fup.visNr(x.numre[0]) : '')).slice(0, 400).replace(/https?:\/\//g, '').replace(/\.(?=\w)/g, ' . ')}`;
+  $('mere').innerHTML = (v?.nr ? ring(v.navn || 'din hjælper', v.nr, 'lys') + `<a class="k lys" href="sms:${e(tlf(v.nr).slice(4))}?body=${encodeURIComponent(sms)}">Send den til ${e(v.navn || 'din hjælper')}</a>` : '') + (kanTale ? '<button class="k lys" type="button" id="hoejt">Læs højt for mig</button>' : '') + (maalFor(x) ? '<button class="k lys" type="button" data-til="meld">Meld den</button>' : '') + (['farlig', 'pas'].includes(x.niveau) ? '<button class="k gul" type="button" data-til="hjaelp">Jeg er kommet til at trykke</button>' : '');
+  if (kanTale && $('hoejt')) $('hoejt').onclick = () => { const u = new SpeechSynthesisUtterance([h, p, ...g.slice(0, 3).map(g => g.t), s && s.ring ? `Ring selv til ${s.n} på ${s.ring}.` : ''].join(' ')); u.lang = 'da-DK'; u.rate = .9; const st = speechSynthesis.getVoices().find(v => /^da/i.test(v.lang)); if (st) u.voice = st; speechSynthesis.cancel(); speechSynthesis.speak(u); };
+  $('hvad').textContent = maalFor(x)?.vis || ''; $('kvit').textContent = ''; $('send').disabled = false;
+}
+
+// ---------- fælles database ----------
+const sha = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
+const vaerst = x => (x.links || []).filter(l => l.dom && l.dom.includes('.')).sort((a, b) => b.point - a.point)[0];
+function maalFor(x) { const l = vaerst(x); if (l && !(l.firma && x.links.length > 1)) return { type: 'side', v: l.dom, vis: 'Siden ' + l.dom }; if (x.fra && x.fra.includes('@')) return { type: 'mail', v: x.fra, vis: 'Mailadressen ' + x.fra }; if (x.numre?.[0]) return { type: 'nummer', v: x.numre[0], vis: 'Nummeret ' + Fup.visNr(x.numre[0]) }; return null; }
+async function spoergAndre() { if (!API) return; const x = sidste, m = [...(x.links || []).filter(l => l.dom).map(l => 'side:' + l.dom), ...(x.fra?.includes('@') ? ['mail:' + x.fra] : []), ...(x.numre || []).map(n => 'nummer:' + n)].slice(0, 12); if (!m.length) return;
+  try { const h = await Promise.all(m.map(sha)), r = await (await fetch(`${API}/tjek?p=${[...new Set(h.map(y => y.slice(0, 5)))].sort().join(',')}`)).json(), t = r.filter(y => h.includes(y.h)); if (sidste !== x || !t.length) return; const f = t.find(y => y.status === 'farlig') || t.find(y => y.status === 'pas') || t[0];
+    const op = f.status === 'farlig' ? 'farlig' : f.status === 'pas' ? 'pas' : null, rang = { kendt: 0, ukendt: 0, spam: 0, pas: 1, farlig: 2 }; if (op && x.niveau !== 'kendt' && rang[op] > rang[x.niveau]) { x.niveau = op; x.grunde.unshift({ p: 90, t: 'Andre har meldt den: ' + f.hvorfor }); tegnSvar(); } $('andre').textContent = 'Fra den fælles liste: ' + f.hvorfor; } catch { } }
+const HAEND = [['kode', 'De ville have min kode eller mit MitID'], ['penge', 'De ville have mine penge eller mit kort'], ['udgiver', 'De lod, som om de var et firma'], ['program', 'De ville have mig til at hente et program'], ['trussel', 'De truede mig'], ['reklame', 'Jeg får bare for meget reklame fra dem'], ['utilfreds', 'Jeg er utilfreds med firmaet'], ['aegte', 'Den er ægte. Den er ikke fup']];
+$('haendelse').innerHTML = HAEND.map(([k, t]) => `<label><input type="radio" name="h" id="h-${k}" value="${k}"><span>${t}</span></label>`).join('');
+$('send').onclick = async () => { const h = $('haendelse').querySelector(':checked')?.value, m = maalFor(sidste), k = $('kvit'); if (!h) { k.textContent = 'Vælg først, hvad der skete.'; return; }
+  if (h === 'utilfreds') { k.textContent = 'Det er ærgerligt, men dårlig service er ikke svindel, så den tæller ikke med her. Skriv til firmaet, eller klag hos Forbrugerklagenævnet.'; return; }
+  if (!API) { k.textContent = 'Den fælles liste er ikke koblet på endnu, så din melding er ikke sendt.'; return; } let id = gem.hent('enhed'); if (!id) { id = crypto.randomUUID(); gem.saet('enhed', id); } $('send').disabled = true; k.textContent = 'Sender …';
+  try { const r = await fetch(API + '/rapport', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type: m.type, vaerdi: m.type === 'side' ? m.v : await sha(m.type + ':' + m.v), dom: m.type === 'mail' ? m.v.split('@')[1] : undefined, bevis: sidste.point, haendelse: h, enhed: id }) }), d = await r.json(); k.textContent = r.ok ? 'Tak for hjælpen. ' + (d.besked || '') : d.fejl; } catch { k.textContent = 'Der er ikke forbindelse. Prøv igen senere.'; $('send').disabled = false; } };
+
+// ---------- hjælp, når skaden er sket ----------
+const CYB = ring('Cyberhotline', '33 37 00 37', 'lys'), MIT = ring('MitID', '33 98 00 10'), BANK = '<button class="k" type="button" data-til="find">Find din banks nummer</button>', POL = gaa('Anmeld det på politi.dk', 'https://politi.dk/', 'lys');
+const SKET = [
+  ['link', 'Jeg trykkede på et link', ['Luk siden. Skriv ikke noget på den.', 'Har du ikke skrevet noget eller hentet noget, er der som regel ikke sket noget.', `Hentede den et program, så åbn det ikke, og slet det. Er du i tvivl, så ring her.${CYB}`]],
+  ['kode', 'Jeg gav min kode eller brugte MitID', [`Ring til din bank med det samme.${BANK}`, `Spær dit MitID. Er der lukket, så ring til Cyberhotline på 33&nbsp;37&nbsp;00&nbsp;37.${MIT}`, 'Skift din adgangskode. Brug ikke den samme andre steder.', `Anmeld det til politiet.${POL}`]],
+  ['kort', 'Jeg gav mit kortnummer', [`Spær kortet nu. Du kan også gøre det i din mobilbank.${ring('Nets, Dankort og Visa/Dankort', '44 89 29 29')}${ring('Nets, Mastercard og Visa', '44 89 27 50', 'lys')}`, `Ring til din bank, og fortæl, hvad der er sket.${BANK}`, `Anmeld det til politiet.${POL}`]],
+  ['penge', 'Jeg har sendt penge', [`Ring til din bank nu. Nogle gange kan den nå at stoppe pengene.${BANK}`, `Anmeld det til politiet.${POL}`, `Få hjælp til resten.${CYB}`]],
+  ['styr', 'Nogen styrer min computer eller telefon', ['Sluk for internettet, eller sluk maskinen helt. Hold knappen inde, hvis det er nødvendigt.', `Ring til din bank fra en anden telefon.${BANK}`, `Spær dit MitID fra en anden telefon.${MIT}`, `Brug ikke maskinen, før en, du stoler på, har set på den.${CYB}`]],
+  ['cpr', 'De har mit CPR-nummer', [`Opret en kreditadvarsel på borger.dk. Så er det sværere at låne penge i dit navn.${gaa('Gå til borger.dk', 'https://www.borger.dk/')}`, `Få vejledning.${CYB}`]]
+];
+$('sket').innerHTML = SKET.map(([k, t]) => `<label><input type="radio" name="s" id="s-${k}" value="${k}"><span>${t}</span></label>`).join('');
+$('sket').onchange = ev => { const s = SKET.find(s => s[0] === ev.target.value); $('trin').innerHTML = `<h2>Gør det her nu</h2><ol>${s[2].map(t => { const i = t.indexOf('<'); return `<li><div>${i < 0 ? t : t.slice(0, i) + '<div class="stak">' + t.slice(i) + '</div>'}</div></li>`; }).join('')}</ol>`; $('trin').scrollIntoView({ block: 'start', behavior: 'smooth' }); };
+
+// ---------- find det rigtige sted ----------
+const EKSTRA = { 'Skattestyrelsen': 'skat årsopgørelse', 'Toldstyrelsen': 'told', 'Borger.dk': 'udbetaling danmark pension digital post kommune', 'Sundhedsvæsenet': 'læge sundhed sygesikring', 'AL Sydbank': 'arbejdernes landsbank vestjysk bank sydbank', 'Nets / Dankort': 'dankort kort nets', 'Politiet': 'politi', 'MitID': 'nemid', 'PostNord': 'post pakke', 'GLS': 'pakke', 'DAO': 'pakke post brev', 'Facebook': 'instagram whatsapp' };
+function soeg() { const q = $('soeg').value.trim().toLowerCase(), a = Fup.alleSteder().filter(s => (s.n + ' ' + (EKSTRA[s.n] || '') + ' ' + s.dom).toLowerCase().includes(q)).slice(0, q ? 12 : 60);
+  $('liste').innerHTML = a.map(s => `<div class="firma"><h3>${e(s.n)}</h3><p>${e(new URL(s.url).hostname.replace(/^www\./, ''))}</p><div class="stak">${s.ring ? ring(s.n, s.ring) : ''}${gaa(s.login ? 'Log ind på den rigtige side' : 'Gå til den rigtige side', s.login || s.url, 'lys')}${!s.ring && s.kontakt ? gaa('Find deres telefonnummer', s.kontakt, 'lys') : ''}</div>${!s.ring ? '<p style="margin-top:10px">Jeg har ikke et bekræftet nummer. Find det på deres egen side.</p>' : ''}</div>`).join('') || '<p>Den kender jeg ikke. Skriv selv adressen fra et brev, en regning eller dit kort. Brug ikke linket i beskeden.</p>'; }
+$('soeg').oninput = soeg; soeg();
+
+// ---------- start: del fra andre apps (Android) og gem til brug uden net ----------
+async function start() { const p = new URLSearchParams(location.search), t = ['title', 'text', 'url'].map(k => p.get(k)).filter(Boolean).join('\n'); if (p.has('delt') || t) history.replaceState(null, '', location.pathname);
+  if (p.has('delt')) { try { const c = await caches.open('fup-delt'), f = await c.match('billede'), d = await c.match('tekst'); await caches.delete('fup-delt'); til('besked'); vis(); if (f) return medBillede(await f.blob()); if (d) { $('tekst').value = await d.text(); return tjekBesked(); } } catch { } } else if (t) { $('tekst').value = t; return tjekBesked(); }
+  vis(); }
+if (K.offline !== false && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
+globalThis.claude?.hot?.snapshot?.(() => ({ t: $('tekst').value, n: $('nr').value }));
+visVen(); if (globalThis.claude?.hot?.ready) claude.hot.ready(d => { if (d?.t) $('tekst').value = d.t; if (d?.n) $('nr').value = d.n; }); start();
+}
+</script>
+</body>
+</html>
