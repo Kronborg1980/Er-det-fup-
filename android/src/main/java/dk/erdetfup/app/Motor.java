@@ -21,10 +21,10 @@ final class Motor {
   private Motor(Context c) { this.c = c; }
 
   void vurder(String slags, String tekst, String fra, Svar s) {
-    int id = ++nr; venter.put(id, s); h.removeCallbacks(luk);
+    final long t0 = SystemClock.elapsedRealtime(); int id = ++nr; venter.put(id, r -> { Log.i("Fup", slags + (r == null ? " uden svar efter " : " vurderet på ") + (SystemClock.elapsedRealtime() - t0) + " ms"); s.faa(r); }); h.removeCallbacks(luk);
     try { koe.add("vurder(" + id + "," + new JSONObject().put("slags", slags).put("tekst", tekst.length() > 20000 ? tekst.substring(0, 20000) : tekst).put("fra", fra == null ? "" : fra) + ")"); } catch (JSONException e) { svar(id, null); return; }
     if (w == null) aabn(); else if (klar) toem();
-    h.postDelayed(() -> svar(id, null), 8000); // går noget galt, må telefonen ikke låse
+    h.postDelayed(() -> svar(id, null), slags.equals("link") ? 4000 : 10000); // går noget galt, må telefonen ikke låse
     h.postDelayed(luk, 120000); // frigiv hukommelsen, når der er ro
   }
   private void svar(int id, String j) { Svar s = venter.remove(id); if (s == null) return; JSONObject r = null; try { if (j != null && !j.isEmpty()) r = new JSONObject(j); } catch (JSONException ignored) { } s.faa(r); }

@@ -31,8 +31,14 @@ echo '--- links'
 adb shell am start -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d 'https://postnord-levering.info/dk' >/dev/null; sleep 8
 top | grep -q "$P/.MainActivity"; sig $? 'falsk link bliver stoppet'; billede 4link
 adb shell input keyevent KEYCODE_HOME; sleep 1
-adb shell am start -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d 'https://example.com/' >/dev/null; sleep 8
-T=$(top); echo "      $T"; echo "$T" | grep -vq "$P"; sig $? 'almindeligt link åbner i browseren'; billede 5godtlink
+for n in 1 2 3; do
+  adb shell am start -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d "https://example.com/$n" >/dev/null
+  for i in $(seq 12); do T=$(top); echo "$T" | grep -q "$P" || break; sleep 1; done
+  echo "$T" | grep -q 'chrome'; sig $? "almindeligt link $n åbner i browseren"; [ $n = 1 ] && billede 5godtlink
+  adb shell input keyevent KEYCODE_HOME; sleep 1
+done
+adb logcat -d -s Fup:I | grep 'link' | sed 's/.*Fup *: /      /'
+adb logcat -d -s Fup:I | grep -q 'uden svar'; [ $? = 1 ]; sig $? 'alle links blev vurderet i tide'
 adb shell input keyevent KEYCODE_HOME; sleep 1
 
 echo '--- opkald'

@@ -35,7 +35,8 @@ public class MainActivity extends Activity {
     w.loadUrl(Web.ROD + "index.html"); modtag(getIntent());
   }
   @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); modtag(i); }
-  @Override protected void onResume() { super.onResume(); if (klar) w.evaluateJavascript("window.fupStatus&&fupStatus()", null); }
+  @Override protected void onResume() { super.onResume(); w.onResume(); if (klar) w.evaluateJavascript("window.fupStatus&&fupStatus()", null); }
+  @Override protected void onPause() { super.onPause(); w.onPause(); } // stop animationer, så vagten har fuld kraft
   @Override protected void onDestroy() { if (tale != null) tale.shutdown(); w.destroy(); super.onDestroy(); }
   @Override public void onBackPressed() { if (w.canGoBack()) w.goBack(); else super.onBackPressed(); }
 
