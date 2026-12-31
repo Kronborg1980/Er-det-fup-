@@ -1,5 +1,5 @@
 // Gør appen klar til brug uden net, og tager imod billeder og tekst, der deles fra andre apps.
-const V = 'fup-4', FILER = ['./', 'index.html', 'konfig.js', 'kendte.js', 'motor.js', 'ord.js', 'manifest.json', 'ikon.svg', 'skrift/400.woff2', 'skrift/700.woff2'];
+const V = 'fup-5', FILER = ['./', 'index.html', 'konfig.js', 'kendte.js', 'motor.js', 'ord.js', 'manifest.json', 'ikon.svg', 'skrift/400.woff2', 'skrift/700.woff2', 'skrift/titel.woff2'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(FILER)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== V && n !== 'fup-delt').map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

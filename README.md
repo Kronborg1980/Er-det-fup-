@@ -9,6 +9,7 @@ Hjælper folk uden it-erfaring med at afgøre, om en besked, en mail, et link el
 | `app/kendte.js` | Kendte firmaer med rigtige sider og telefonnumre. Ret her |
 | `app/konfig.js` | Navn og adresse på den fælles database |
 | `udvidelse/` | Udvidelse til Chrome og Edge på computeren |
+| `android/` | Android-appen med vagten, der kører selv. Bygges af GitHub |
 | `server/` | Den fælles database (Cloudflare Worker + D1) |
 | `test/` | Test af beskeder, regler, server og udvidelse |
 
@@ -22,6 +23,10 @@ Hjælper folk uden it-erfaring med at afgøre, om en besked, en mail, et link el
 4. Skriv Workerens adresse i `app/konfig.js` under `api`.
 
 Udvidelsen: hent `app/udvidelse.zip`, pak den ud, åbn `chrome://extensions`, slå **Udviklertilstand** til, og vælg **Indlæs upakket**.
+
+## Vagten på Android
+
+Vagten læser nye beskeder, når de lander, tjekker links, før de åbner, giver råd, når telefonen ringer, og advarer om fjernstyring. Alt sker på telefonen, og beskedernes tekst bliver ikke gemt. Hver ændring bliver bygget og prøvet på en emulator (`android/proev.sh`). Den færdige app ligger under **Actions → Android → er-det-fup-android**.
 
 ## Sådan afgør fællesskabet en sag
 
@@ -43,7 +48,8 @@ Reglerne står i `server/src/regler.js`.
 ## Hvad den ikke kan
 
 - Den kan ikke bevise, at noget er ægte. Den siger aldrig "sikker".
-- En app i browseren kan ikke holde øje med hele telefonen. Det kræver en rigtig Android-app.
+- Hjemmesiden kan ikke holde øje med telefonen. Det kan kun Android-appen. På iPhone tillader Apple det ikke.
+- Vagten kan kun se det, der står i notifikationen, så den ser ikke altid hele mailen.
 
 ## Test
 

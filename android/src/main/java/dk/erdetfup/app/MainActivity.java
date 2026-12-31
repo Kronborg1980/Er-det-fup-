@@ -22,7 +22,7 @@ public class MainActivity extends Activity {
 
   @SuppressLint({"SetJavaScriptEnabled", "JavascriptInterface"})
   @Override protected void onCreate(Bundle b) {
-    super.onCreate(b); Besked.kanaler(this); FrameLayout f = new FrameLayout(this); f.setBackgroundColor(Color.parseColor("#06262f")); w = new WebView(this); w.setBackgroundColor(Color.parseColor("#06262f")); f.addView(w); setContentView(f);
+    super.onCreate(b); Besked.kanaler(this); FrameLayout f = new FrameLayout(this); f.setBackgroundColor(Color.parseColor("#030d14")); w = new WebView(this); w.setBackgroundColor(Color.parseColor("#030d14")); f.addView(w); setContentView(f);
     f.setOnApplyWindowInsetsListener((v, i) -> { if (Build.VERSION.SDK_INT >= 30) { android.graphics.Insets x = i.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime()); v.setPadding(x.left, x.top, x.right, x.bottom); return WindowInsets.CONSUMED; } v.setPadding(0, i.getSystemWindowInsetTop(), 0, i.getSystemWindowInsetBottom()); return i.consumeSystemWindowInsets(); });
     Web.saet(w); w.addJavascriptInterface(new Bro(), "FupAndroid");
     w.setWebViewClient(new WebViewClient() {

@@ -26,7 +26,7 @@ with sync_playwright() as p:
     for i,(n,f,h) in enumerate(T): m.set_content(h); m.wait_for_timeout(80); a=f'{UD}/ind{i}.png'; m.screenshot(path=a); foto(a,f'{UD}/ind{i}f.jpg'); fil+= [(n,f,a),(n+' (foto)',f,f'{UD}/ind{i}f.jpg')]
     g=b.new_context(viewport={'width':390,'height':844}).new_page(); g.on('pageerror',lambda e:print('FEJL',e)); g.on('console',lambda m:print('console',m.text) if m.type=='error' else None); ok=0; ud=[]
     for n,f,a in fil:
-        g.goto('http://127.0.0.1:8802/#besked'); g.wait_for_timeout(150); t=time.time(); g.set_input_files('#fgalleri',a); g.wait_for_function("location.hash=='#svar'||document.getElementById('besked-info')",timeout=60000); c=g.evaluate("document.getElementById('dom').className"); txt=g.evaluate("document.getElementById('tekst').value"); h=c==f; ok+=h
+        g.goto('http://127.0.0.1:8802/#besked'); g.wait_for_timeout(150); t=time.time(); g.set_input_files('#fgalleri',a); g.wait_for_function("location.hash=='#svar'||document.getElementById('besked-info')",timeout=60000); c=g.evaluate("document.getElementById('dom').className.replace('led ','')"); txt=g.evaluate("document.getElementById('tekst').value"); h=c==f; ok+=h
         print('ok  ' if h else 'FEJL',n,'→',c,f'{time.time()-t:.1f}s'); 
         if not h or 'foto' in n and n.startswith('mail n'): print('     ',repr(txt)[:420])
     print(ok,'af',len(fil)); b.close()

@@ -7,8 +7,8 @@ jobs:
   byg:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.11.1' }
@@ -21,8 +21,9 @@ jobs:
     needs: byg
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions: { contents: write }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: actions/download-artifact@v4
         with: { name: er-det-fup-android }
       - run: |
@@ -33,3 +34,9 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: skaermbilleder, path: skud, retention-days: 7 }
+      - name: Læg den færdige app og skærmbillederne i grenen "byg"
+        if: always()
+        run: |
+          mkdir ud && cp er-det-fup.apk ud/ && cp -r skud ud/ || true
+          cd ud && git init -q -b byg && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Bygget fra ${{ github.sha }}" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" byg

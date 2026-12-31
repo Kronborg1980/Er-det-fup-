@@ -3,64 +3,93 @@
 <head>
 <meta charset="utf-8">
 <title>Er det fup?</title>
-<meta name="claude:search" content="En dansk app med store knapper, der hjælper folk uden it-erfaring med at afgøre, om en sms, mail, et link eller et opkald er svindel. Man viser en besked eller et billede, og siden svarer med rødt, gult eller blåt og viser vej til firmaets rigtige hjemmeside og telefonnummer. Mørk natblå baggrund med et fyrtårn. Fupscanner, phishing-tjekker.">
+<meta name="claude:search" content="En dansk app med store knapper, der hjælper folk uden it-erfaring med at afgøre, om en sms, mail, et link eller et opkald er svindel. Man viser en besked eller et billede, og siden svarer med rødt, gult eller blåt og viser vej til firmaets rigtige hjemmeside og telefonnummer. Mørk nattehimmel med levende nordlys, glaskort, lysende LED-kanter og et fyrtårn. Fupscanner, phishing-tjekker.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#06262f">
+<meta name="theme-color" content="#030d14">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="ikon.svg" type="image/svg+xml">
 <style>
 @font-face{font-family:Hyper;src:url(skrift/400.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Hyper;src:url(skrift/700.woff2) format("woff2");font-weight:700;font-display:swap}
-:root{--nat:#06262f;--hav:#0b4452;--lys:#fff;--blaek:#08222a;--sand:#eaf3f3;--gul:#ffc53d;--roed:#c4122f;--blaa:#0e5f8c;--ro:#0a6b62;--kant:#9db9bd}
+@font-face{font-family:Titel;src:url(skrift/titel.woff2) format("woff2");font-weight:700;font-display:swap}
+@property --a1{syntax:"<color>";inherits:true;initial-value:#14e0bf}@property --a2{syntax:"<color>";inherits:true;initial-value:#1f8dff}@property --a3{syntax:"<color>";inherits:true;initial-value:#ff4fa3}
+:root{--nat:#030d14;--hvid:#fff;--blaek:#04161d;--svag:#c9dfe3;--gul:#ffc53d;--glas:linear-gradient(158deg,rgba(255,255,255,.18),rgba(255,255,255,.05) 42%,rgba(255,255,255,.09)),linear-gradient(rgba(3,18,26,.58),rgba(3,18,26,.58));--kant:rgba(255,255,255,.26);--l1:#19f0cd;--l2:#3aa0ff}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;color-scheme:light;background:var(--nat);color:var(--lys);font:20px/1.45 Hyper,Verdana,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
-h1{font-size:clamp(38px,10vw,54px);line-height:1.05;margin:0;letter-spacing:-.01em;text-wrap:balance}h2{font-size:26px;line-height:1.2;margin:0 0 12px}h3{font-size:21px;margin:0 0 6px}p{margin:0 0 14px}
+html{background:var(--nat)}
+body{margin:0;min-height:100vh;color-scheme:dark;background:none;color:var(--hvid);font:20px/1.45 Hyper,Verdana,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;transition:--a1 .9s,--a2 .9s,--a3 .9s}
+body[data-f=farlig]{--a1:#ff1f45;--a2:#c4063a;--a3:#ff6a2b}body[data-f=pas]{--a1:#c97a00;--a2:#a34a00;--a3:#d9a514}body[data-f=ukendt]{--a1:#2f9bff;--a2:#1556e0;--a3:#25d9ff}
+h1,h2,h3,.stor b,.raab b{font-family:Titel,Hyper,Verdana,sans-serif}
+h1{font-size:clamp(38px,10.6vw,58px);line-height:1.04;margin:0;letter-spacing:-.025em;word-spacing:.05em;text-wrap:balance}h2{font-size:26px;line-height:1.2;letter-spacing:-.015em;margin:0 0 12px}h3{font-size:20px;margin:0 0 6px}h2,h3,.stor b,.raab b{word-spacing:.06em}p{margin:0 0 14px}
 button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}a{color:inherit}
 :focus-visible{outline:4px solid var(--gul);outline-offset:3px}
-.k{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:64px;padding:14px 20px;border:0;border-radius:16px;background:var(--blaek);color:#fff;font-weight:700;text-decoration:none;text-align:center}
-.k.lys{background:#fff;color:var(--blaek);box-shadow:inset 0 0 0 3px var(--blaek)}.k.gul{background:var(--gul);color:var(--blaek)}.k svg{flex:none}
-.ark{background:var(--sand);color:var(--blaek);border-radius:26px;padding:22px 18px;margin:0 0 16px}
-main{max-width:640px;margin:0 auto;padding:0 16px 48px}
-section[data-v]{display:none}section[data-v].vis{display:block}
+@keyframes rund{to{rotate:360deg}}@keyframes ind{from{opacity:0;translate:0 18px}}@keyframes blink{50%{opacity:.35}}
+/* LED-kant: en lysstribe, der løber rundt om kortet */
+.led{position:relative;isolation:isolate;overflow:hidden;border:0;background:none}
+.led::before{content:"";position:absolute;z-index:-2;left:50%;top:50%;width:230%;aspect-ratio:1;margin:-115% 0 0 -115%;background:conic-gradient(var(--l2),transparent 14% 36%,var(--l1) 46%,#fff 50%,var(--l1) 54%,transparent 64% 86%,var(--l2));animation:rund 7s linear infinite}
+.led::after{content:"";position:absolute;z-index:-1;inset:2.5px;border-radius:inherit;background:var(--flade,linear-gradient(158deg,#174450,#0a2530 45%,#0d303c));box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4),inset 0 -14px 30px -18px var(--l1)}
+.k{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:66px;padding:14px 20px;border:0;border-radius:20px;background:linear-gradient(180deg,#fff,#cfeee9);color:var(--blaek);font-weight:700;text-decoration:none;text-align:center;box-shadow:0 0 26px -6px var(--l1),inset 0 -3px 0 rgba(4,22,29,.16);transition:scale .15s}
+.k:active,.stor:active{scale:.975}.k svg{flex:none}
+.k.lys{background:var(--glas);color:#fff;border:2px solid rgba(255,255,255,.62);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.k.gul{background:linear-gradient(180deg,#ffe08a,#ffb31f);color:var(--blaek);box-shadow:0 0 34px -4px rgba(255,179,31,.75),inset 0 1.5px 0 #fff6d8,inset 0 -3px 0 rgba(120,60,0,.25)}
+.ark{border:1.5px solid var(--kant);border-radius:30px;padding:24px 20px;margin:0 0 18px;background:var(--glas);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.34),0 26px 50px -28px #000}
+main{position:relative;max-width:660px;margin:0 auto;padding:0 16px 56px}
+section[data-v]{display:none}section[data-v].vis{display:block}.vis>*{animation:ind .5s cubic-bezier(.2,.8,.2,1) backwards}.vis>:nth-child(2){animation-delay:.07s}.vis>:nth-child(3){animation-delay:.14s}.vis>:nth-child(n+4){animation-delay:.2s}
 .stak{display:grid;gap:12px}.lille{font-size:17px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body class="hjem">
 <style>
-#himmel{position:relative;max-width:640px;margin:0 auto;height:clamp(230px,38vh,300px);overflow:hidden}
-#himmel svg{position:absolute;inset:0;width:100%;height:100%}
-#himmel h1{position:absolute;left:18px;top:26px;width:62%}
-#himmel p{position:absolute;left:18px;bottom:30px;width:56%;margin:0;font-size:21px}
+#nat{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(120% 70% at 50% 110%,#0a3b4a,transparent 70%),linear-gradient(180deg,#030b14,#041821 60%,#06242d)}
+#nat i{position:absolute;border-radius:50%;opacity:.5;will-change:transform}
+#nat i:nth-child(1){width:150vmax;height:62vmax;left:-46vmax;top:-34vmax;background:radial-gradient(closest-side,var(--a1),transparent);animation:sv1 19s ease-in-out infinite alternate}
+#nat i:nth-child(2){width:120vmax;height:58vmax;right:-58vmax;top:-20vmax;background:radial-gradient(closest-side,var(--a2),transparent);animation:sv2 23s ease-in-out infinite alternate}
+#nat i:nth-child(3){width:86vmax;height:40vmax;left:-12vmax;top:-26vmax;opacity:.36;background:radial-gradient(closest-side,var(--a3),transparent);animation:sv3 17s ease-in-out infinite alternate}
+#nat i:nth-child(4){width:110vmax;height:52vmax;left:-20vmax;bottom:-36vmax;opacity:.34;background:radial-gradient(closest-side,var(--a1),transparent);animation:sv2 27s ease-in-out infinite alternate}
+#nat b{position:absolute;inset:0;background-image:radial-gradient(1.6px 1.6px at 12% 9%,#fff,transparent),radial-gradient(1.2px 1.2px at 31% 22%,#fff,transparent),radial-gradient(1.8px 1.8px at 47% 6%,#dff,transparent),radial-gradient(1.2px 1.2px at 63% 17%,#fff,transparent),radial-gradient(1.5px 1.5px at 8% 38%,#fff,transparent),radial-gradient(1.3px 1.3px at 88% 44%,#fff,transparent),radial-gradient(1.5px 1.5px at 55% 33%,#dff,transparent);animation:blink 5s ease-in-out infinite}
+@keyframes sv1{to{transform:translate(20vmax,9vmax) rotate(16deg) scale(1.12)}}@keyframes sv2{to{transform:translate(-22vmax,8vmax) rotate(-14deg) scale(1.15)}}@keyframes sv3{to{transform:translate(28vmax,10vmax) rotate(-20deg)}}
+#himmel{position:relative;max-width:660px;margin:0 auto;height:clamp(250px,37vh,330px)}
+#himmel svg{position:absolute;right:0;bottom:0;width:100%;height:100%;overflow:visible}
+#himmel h1{position:absolute;left:20px;top:clamp(28px,5vh,46px);width:min(58%,300px);text-shadow:0 0 30px var(--a1),0 2px 14px rgba(3,13,20,.8)}
+#himmel p{position:absolute;left:20px;bottom:58px;width:54%;margin:0;font-size:21px;text-shadow:0 1px 10px #000}
+#lys{transform-origin:322px 78px;animation:fej 9s ease-in-out infinite alternate}@keyframes fej{from{transform:rotate(16deg)}to{transform:rotate(-15deg)}}
+#lampe{animation:blink 3.4s ease-in-out infinite}
 body:not(.hjem) #himmel{display:none}
-#top{display:none;max-width:640px;margin:0 auto;padding:12px 16px}
-body:not(.hjem) #top{display:block}
-#top button{display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:8px 22px 8px 14px;border:3px solid #fff;border-radius:16px;background:none;color:#fff;font-weight:700}
-.stor{display:grid;grid-template-columns:64px 1fr;gap:16px;align-items:center;width:100%;min-height:104px;padding:16px;border:0;border-radius:22px;background:#fff;color:var(--blaek);text-align:left}
-.stor b{display:block;font-size:24px;line-height:1.15}.stor span{font-size:18px}.stor i{display:grid;place-items:center;width:64px;height:64px;border-radius:18px;background:var(--hav)}
-.stor.nu{background:var(--gul)}.stor.nu i{background:var(--blaek)}
-#husk{margin:26px 2px 0;padding:0;list-style:none;display:grid;gap:14px}#husk li{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start}#husk svg{margin-top:2px}
+#top{display:none;max-width:660px;margin:0 auto;padding:14px 16px}body:not(.hjem) #top{display:block}
+#top button{display:inline-flex;align-items:center;gap:10px;min-height:58px;padding:8px 24px 8px 16px;border:2px solid rgba(255,255,255,.6);border-radius:999px;background:var(--glas);box-shadow:inset 0 1px 0 rgba(255,255,255,.4);font-weight:700}
+#fliser{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.stor{display:flex;flex-direction:column;justify-content:flex-end;gap:12px;min-height:186px;padding:18px;border-radius:30px;color:#fff;text-align:left;transition:scale .15s;box-shadow:0 0 38px -14px var(--l1),0 24px 40px -26px #000}
+.stor b{display:block;font-size:22px;line-height:1.14;letter-spacing:-.02em}.stor span{display:block;margin-top:6px;font-size:18px;line-height:1.3;color:var(--svag)}
+.stor .ik{width:66px;height:66px;margin-bottom:auto;filter:drop-shadow(0 0 9px var(--l1))}
+.stor.bred{grid-column:1/-1;min-height:172px;padding-right:150px;justify-content:center}.stor.bred b{font-size:28px}.stor.bred .bil{position:absolute;right:6px;top:50%;width:146px;height:146px;margin-top:-73px}
+.stor.tlf{--l1:#5fb4ff;--l2:#19f0cd}.stor.find{--l1:#ff7fbd;--l2:#5fb4ff}.stor.tlf::before,.stor.find::before{animation-duration:10s}
+.stor.nu{--l1:#fff3c4;--l2:#ff7a00;--flade:linear-gradient(160deg,#ffdf80,#ffab1a);grid-column:1/-1;flex-direction:row;align-items:center;justify-content:flex-start;gap:18px;min-height:112px;color:var(--blaek);box-shadow:0 0 44px -10px #ffb31f}.stor.nu span{color:#3a2500}.stor.nu .ik{width:62px;height:62px;flex:none;margin:0;filter:none}
+#skan{animation:skan 3.6s ease-in-out infinite}@keyframes skan{0%,100%{transform:translateY(0)}50%{transform:translateY(62px)}}
+#husk{margin:28px 0 0;padding:0;list-style:none;display:grid;gap:12px}#husk li{display:grid;grid-template-columns:36px 1fr;gap:14px;align-items:center;padding:16px;border:1.5px solid var(--kant);border-radius:22px;background:var(--glas)}
+#vagtlinje{--l1:#19f0cd;display:grid;grid-template-columns:20px 1fr;gap:16px;align-items:center;width:100%;min-height:68px;margin:0 0 14px;padding:12px 22px;border-radius:999px;font-weight:700;text-align:left}#vagtlinje[hidden]{display:none}#vagtlinje.fra{--l1:#ff5470;--l2:#ffb31f}
+#vagtlinje i{width:18px;height:18px;border-radius:50%;background:var(--l1);box-shadow:0 0 14px 3px var(--l1);animation:blink 2.2s ease-in-out infinite}
 </style>
+<div id="nat" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
 <header id="himmel">
-  <svg viewBox="0 0 400 280" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <svg viewBox="0 0 400 300" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
     <defs>
-      <linearGradient id="n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06262f"/><stop offset="1" stop-color="#0d5361"/></linearGradient>
-      <linearGradient id="a1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#19b3a6" stop-opacity="0"/><stop offset=".5" stop-color="#2fd0bd" stop-opacity=".5"/><stop offset="1" stop-color="#1c8fb8" stop-opacity="0"/></linearGradient>
-      <linearGradient id="st" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#ffd976" stop-opacity=".95"/><stop offset="1" stop-color="#ffd976" stop-opacity="0"/></linearGradient>
-      <linearGradient id="t" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#f1f5f3"/><stop offset="1" stop-color="#b4c9ca"/></linearGradient>
-      <linearGradient id="r" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e2324b"/><stop offset=".55" stop-color="#c4122f"/><stop offset="1" stop-color="#860c20"/></linearGradient>
-      <clipPath id="taarn"><path d="M308 96h34l13 150h-60z"/></clipPath>
+      <linearGradient id="st" gradientUnits="userSpaceOnUse" x1="322" y1="78" x2="-90" y2="78"><stop offset="0" stop-color="#fff3c4" stop-opacity=".95"/><stop offset=".13" stop-color="#ffd976" stop-opacity=".5"/><stop offset=".3" stop-color="#ffd976" stop-opacity=".12"/><stop offset=".8" stop-color="#ffd976" stop-opacity="0"/></linearGradient>
+      <radialGradient id="gl"><stop offset="0" stop-color="#fff6d8"/><stop offset=".3" stop-color="#ffd976" stop-opacity=".7"/><stop offset="1" stop-color="#ffd976" stop-opacity="0"/></radialGradient>
+      <linearGradient id="t" x1="0" x2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#e6f1f0"/><stop offset="1" stop-color="#7fa3ab"/></linearGradient>
+      <linearGradient id="r" x1="0" x2="1"><stop offset="0" stop-color="#ff4a66"/><stop offset=".5" stop-color="#dc1638"/><stop offset="1" stop-color="#6f0a1e"/></linearGradient>
+      <linearGradient id="kl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d2f3a"/><stop offset="1" stop-color="#020a0f"/></linearGradient>
+      <linearGradient id="ha" x1="0" x2="1"><stop offset="0" stop-color="#19f0cd" stop-opacity="0"/><stop offset=".6" stop-color="#19f0cd" stop-opacity=".55"/><stop offset="1" stop-color="#3aa0ff" stop-opacity="0"/></linearGradient>
+      <clipPath id="taarn"><path d="M305 104h34l15 156h-64z"/></clipPath>
     </defs>
-    <rect width="400" height="280" fill="url(#n)"/>
-    <path d="M-10 92C70 40 150 120 240 66S390 40 420 70v34C360 78 320 96 250 112S90 104-10 140z" fill="url(#a1)"/>
-    <path d="M-10 60C90 20 180 78 260 34s120-20 160 0v16C360 34 310 56 260 66S90 60-10 92z" fill="url(#a1)" opacity=".6"/>
-    <path id="straale" d="M322 78L-40 20V176z" fill="url(#st)" opacity=".42"/>
-    <path d="M0 214c60-10 110 6 170 0s150-12 230-4v70H0z" fill="#0a3f4c"/><path d="M0 238c80-10 140 8 220 0s130-6 180 0v42H0z" fill="#08313c"/>
-    <path d="M250 262c14-24 44-28 74-28s56 8 76 24v22H238z" fill="#041a21"/>
-    <g clip-path="url(#taarn)"><path d="M290 90h70v160h-70z" fill="url(#t)"/><path d="M290 126h70v30h-70zM290 188h70v32h-70z" fill="url(#r)"/></g>
-    <rect x="300" y="88" width="50" height="9" rx="3" fill="#041a21"/><rect x="311" y="64" width="28" height="25" fill="#ffd976"/><path d="M311 64h28v25h-28zM325 64v25" fill="none" stroke="#041a21" stroke-width="3"/><path d="M305 65l20-18 20 18z" fill="#c4122f"/><circle cx="325" cy="45" r="3.5" fill="#c4122f"/>
-    <path d="M318 246v-20a7 7 0 0 1 14 0v20z" fill="#041a21"/>
+    <g id="lys"><path d="M322 74L-120 6v144L322 82z" fill="url(#st)"/><path d="M322 76l200-34v72l-200-34z" fill="url(#st)" transform="rotate(180 322 78)" opacity="0"/></g>
+    <path d="M-200 268h800M-160 280h700M-60 291h520" stroke="url(#ha)" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M214 300c10-20 30-22 44-34 18-14 44-16 66-13 30-2 52 8 66 22 10 10 22 12 30 25z" fill="url(#kl)"/><path d="M258 266c18-14 44-16 66-13 30-2 52 8 66 22" fill="none" stroke="#5fe9d3" stroke-opacity=".5" stroke-width="1.6"/>
+    <g clip-path="url(#taarn)"><path d="M285 100h76v166h-76z" fill="url(#t)"/><path d="M285 134h76v32h-76zM285 200h76v34h-76z" fill="url(#r)"/></g>
+    <path d="M314 260v-19a8 8 0 0 1 16 0v19z" fill="#04161d"/><rect x="317" y="176" width="10" height="13" rx="5" fill="#ffd976"/>
+    <rect x="295" y="95" width="54" height="10" rx="4" fill="#0b222b"/><path d="M298 95V86m12 9V86m24 9V86m12 9V86M296 86h52" stroke="#bfe" stroke-opacity=".7" stroke-width="2"/>
+    <rect x="308" y="66" width="28" height="29" rx="2" fill="#ffe9a8"/><path d="M308 66h28v29h-28zM322 66v29" fill="none" stroke="#0b222b" stroke-width="3"/>
+    <path d="M301 67c4-13 13-20 21-22 8 2 17 9 21 22z" fill="url(#r)"/><path d="M322 45V34" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+    <circle id="lampe" cx="322" cy="80" r="58" fill="url(#gl)" opacity=".85"/>
   </svg>
   <h1 data-navn>Er det fup?</h1>
   <p>Tryk på det, der er sket.</p>
@@ -69,24 +98,24 @@ body:not(.hjem) #top{display:block}
 
 <main>
 <section data-v="hjem" class="vis">
-  <button type="button" id="vagtlinje" data-til="vagt" hidden></button>
-  <div class="stak">
-    <button class="stor" data-til="besked"><i><svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"><path d="M5 8h30v20H19l-8 7v-7H5z"/><path d="M12 15h16M12 21h10" stroke-linecap="round"/></svg></i><div><b>Jeg har fået en besked</b><span>Sms, mail eller link</span></div></button>
-    <button class="stor" data-til="opkald"><i><svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"><path d="M9 5l7 1 2 8-4 4c2 4 4 6 8 8l4-4 8 2 1 7c-1 3-3 4-6 4C17 34 6 23 5 11c0-3 1-5 4-6z"/></svg></i><div><b>Nogen har ringet til mig</b><span>Banken, politiet eller andre</span></div></button>
-    <button class="stor nu" data-til="hjaelp"><i><svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#ffc53d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5l17 30H3z"/><path d="M20 16v9M20 30v.5"/></svg></i><div><b>Jeg er kommet til at trykke</b><span>Hvad gør jeg nu?</span></div></button>
-    <button class="stor" data-til="find"><i><svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><circle cx="17" cy="17" r="11"/><path d="M25 25l10 10"/></svg></i><div><b>Find det rigtige sted</b><span>Rigtig hjemmeside og nummer</span></div></button>
+  <button type="button" id="vagtlinje" class="led" data-til="vagt" hidden></button>
+  <div id="fliser">
+    <button type="button" class="stor bred led" data-til="besked"><svg class="bil" viewBox="0 0 146 146" fill="none" aria-hidden="true"><defs><linearGradient id="b1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7ffbe6"/><stop offset="1" stop-color="#1f8dff"/></linearGradient></defs><rect x="38" y="10" width="72" height="126" rx="16" fill="#04161d" stroke="url(#b1)" stroke-width="3"/><path d="M64 19h20" stroke="#7ffbe6" stroke-width="3" stroke-linecap="round"/><path d="M48 36h40a8 8 0 0 1 8 8v16a8 8 0 0 1-8 8H60l-12 9z" fill="url(#b1)"/><path d="M57 47h28M57 57h18" stroke="#04161d" stroke-width="4" stroke-linecap="round"/><path d="M100 84H68a7 7 0 0 0-7 7v13a7 7 0 0 0 7 7h22l10 7z" fill="#ffffff2e" stroke="#ffffff80" stroke-width="2"/><g id="skan"><path d="M26 34h96" stroke="#ff5470" stroke-width="3.5" stroke-linecap="round"/><path d="M34 34h80v-16H34z" fill="#ff5470" opacity=".22"/></g></svg><div><b>Jeg har fået en besked</b><span>Sms, mail eller link</span></div></button>
+    <button type="button" class="stor tlf led" data-til="opkald"><svg class="ik" viewBox="0 0 66 66" fill="none" stroke="#fff" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M17 11l10 1 4 13-6 6c3 6 7 10 13 13l6-6 13 4 1 10c-1 5-5 7-10 7C28 58 9 39 7 21c0-5 4-9 10-10z"/><path d="M40 10c9 1 15 7 16 16M39 19c4 1 7 4 8 8" stroke="#8fd0ff"/></svg><div><b>Nogen har ringet til mig</b></div></button>
+    <button type="button" class="stor find led" data-til="find"><svg class="ik" viewBox="0 0 66 66" fill="none" stroke="#fff" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M33 60C21 46 13 37 13 26a20 20 0 0 1 40 0c0 11-8 20-20 34z"/><path d="M24 26l7 7 12-13" stroke="#ffa9d3"/></svg><div><b>Find det rigtige sted</b></div></button>
+    <button type="button" class="stor nu led" data-til="hjaelp"><svg class="ik" viewBox="0 0 62 62" fill="none" aria-hidden="true"><path d="M31 6l27 48H4z" fill="#04161d" stroke="#04161d" stroke-width="6" stroke-linejoin="round"/><path d="M31 24v14M31 46v.6" stroke="#ffc53d" stroke-width="6.5" stroke-linecap="round"/></svg><div><b>Jeg er kommet til at trykke</b><span>Hvad gør jeg nu?</span></div></button>
   </div>
   <ul id="husk">
-    <li><svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="17" fill="#ffc53d"/><path d="M10 10l14 14M24 10L10 24" stroke="#08222a" stroke-width="4" stroke-linecap="round"/></svg><div>Ringer nogen dig op, så giv <b>aldrig</b> en kode, brug ikke MitID, og flyt ikke penge.</div></li>
-    <li><svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="17" fill="#ffc53d"/><path d="M10 10l14 14M24 10L10 24" stroke="#08222a" stroke-width="4" stroke-linecap="round"/></svg><div>At de kender dit CPR-nummer, beviser <b>ingenting</b>. Millioner af numre er lækket.</div></li>
+    <li><svg width="36" height="36" viewBox="0 0 36 36"><circle cx="18" cy="18" r="18" fill="#ffc53d"/><path d="M11 11l14 14M25 11L11 25" stroke="#04161d" stroke-width="4.4" stroke-linecap="round"/></svg><div>Ringer nogen dig op, så giv <b>aldrig</b> en kode, brug ikke MitID, og flyt ikke penge.</div></li>
+    <li><svg width="36" height="36" viewBox="0 0 36 36"><circle cx="18" cy="18" r="18" fill="#ffc53d"/><path d="M11 11l14 14M25 11L11 25" stroke="#04161d" stroke-width="4.4" stroke-linecap="round"/></svg><div>At de kender dit CPR-nummer, beviser <b>ingenting</b>. Millioner af numre er lækket.</div></li>
   </ul>
-  <div id="ven" style="margin-top:26px"></div>
+  <div id="ven" style="margin-top:22px"></div>
 </section>
 
 <style>
-#vagtlinje{display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:center;width:100%;min-height:72px;margin:0 0 14px;padding:12px 16px;border:3px solid #fff;border-radius:20px;background:var(--ro);color:#fff;font-weight:700;text-align:left}#vagtlinje[hidden]{display:none}#vagtlinje.fra{background:var(--roed)}
-.post{background:#fff;border-radius:18px;padding:16px;margin-bottom:12px}.post p{margin:0 0 12px}.post .til{display:flex;align-items:center;gap:10px;margin:0;color:var(--ro);font-weight:700}.post .k+.lille{margin:12px 0 0}
-#log{margin:0;padding:0;list-style:none}#log li{padding:10px 0;border-top:2px solid #c9dcde}#log li:first-child{border:0}#log small{display:block;font-size:16px}
+.post{border:1.5px solid var(--kant);border-radius:22px;padding:18px;margin-bottom:12px;background:rgba(2,14,20,.42)}.post p{margin:0 0 12px}.post .til{display:flex;align-items:center;gap:12px;margin:0;color:#8ffbe6;font-weight:700}.post .til i{width:18px;height:18px;border-radius:50%;background:#19f0cd;box-shadow:0 0 14px 3px #19f0cd}.post .k+.lille{margin:12px 0 0}
+#log{margin:0;padding:0;list-style:none}#log li{padding:12px 0;border-top:1.5px solid var(--kant)}#log li:first-child{border:0}#log small{display:block;font-size:16px;color:var(--svag)}
+.raab{border-radius:28px;padding:20px;margin-bottom:18px;background:linear-gradient(160deg,#ffdf80,#ffab1a);color:var(--blaek);box-shadow:0 0 44px -10px #ffb31f,inset 0 1.5px 0 #fff6d8}.raab b{display:block;font-size:25px;line-height:1.15;letter-spacing:-.02em;margin-bottom:6px}.raab p{margin:0}
 </style>
 <section data-v="vagt">
   <div class="ark"><h2>Vagten</h2><p>Når vagten er tændt, holder den selv øje. Du skal ikke gøre noget. Alt bliver på telefonen.</p><div id="poster"></div></div>
@@ -94,11 +123,13 @@ body:not(.hjem) #top{display:block}
 </section>
 
 <style>
-.valg{display:grid;gap:12px;margin-bottom:18px}
-textarea,input[type=text],input[type=tel],input[type=search]{width:100%;padding:14px;border:3px solid var(--kant);border-radius:16px;background:#fff;color:var(--blaek);font-size:20px}textarea{min-height:170px;resize:vertical}
+.valg{display:grid;gap:12px;margin-bottom:20px}
+textarea,input[type=text],input[type=tel],input[type=search],select{width:100%;padding:16px;border:2px solid rgba(255,255,255,.55);border-radius:20px;background:rgba(2,12,18,.6);color:#fff;font-size:20px;box-shadow:inset 0 3px 12px rgba(0,0,0,.5)}textarea{display:block;min-height:170px;resize:vertical}select{min-height:66px;font-weight:700}option{background:#0a2530;color:#fff}::placeholder{color:#b4cdd3;opacity:1}
 label.f{display:block;font-weight:700;margin:0 0 8px}
-#laeser{display:none;margin-bottom:16px}#laeser.vis{display:block}#laeser div{height:18px;border-radius:9px;background:#c9dcde;overflow:hidden}#laeser div i{display:block;height:100%;width:3%;background:var(--ro);transition:width .3s}
-.eks{display:flex;flex-wrap:wrap;gap:10px}.eks button{min-height:48px;padding:8px 16px;border:2px solid var(--kant);border-radius:14px;background:none;color:inherit;font-size:17px}
+#laeser{display:none;margin-bottom:18px}#laeser.vis{display:block}#foto{position:relative;overflow:hidden;margin:0 0 14px;border-radius:22px;border:2px solid #19f0cd;box-shadow:0 0 34px -6px #19f0cd;max-height:320px}#foto:has(img:not([src])){display:none}#foto img{display:block;width:100%;opacity:.75}
+#foto u{position:absolute;left:0;right:0;top:0;height:100%;animation:laser 1.9s ease-in-out infinite alternate}#foto u::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:#ff5470;box-shadow:0 0 22px 7px #ff3355}@keyframes laser{to{transform:translateY(98%)}}
+#baand{height:18px;border-radius:9px;background:rgba(2,12,18,.6);overflow:hidden}#baand i{display:block;height:100%;width:3%;border-radius:9px;background:linear-gradient(90deg,#1f8dff,#19f0cd);box-shadow:0 0 18px #19f0cd;transition:width .3s}
+.eks{display:flex;flex-wrap:wrap;gap:10px}.eks button{min-height:50px;padding:8px 18px;border:2px solid rgba(255,255,255,.5);border-radius:999px;background:var(--glas);font-size:17px}
 .skjult{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
 </style>
 <section data-v="besked">
@@ -109,21 +140,19 @@ label.f{display:block;font-weight:700;margin:0 0 8px}
       <button class="k" type="button" data-foto="kamera"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M3 9h6l3-4h8l3 4h6v17H3z"/><circle cx="16" cy="17" r="5"/></svg>Tag et billede</button>
       <button class="k lys" type="button" data-foto="galleri"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><rect x="3" y="5" width="26" height="22" rx="3"/><path d="M4 24l8-9 6 6 4-4 6 7"/></svg>Vælg et skærmbillede</button>
     </div>
-    <div id="laeser" role="status"><p>Læser billedet. Det bliver på din telefon.</p><div><i></i></div></div>
+    <div id="laeser" role="status"><p>Læser billedet. Det bliver på din telefon.</p><figure id="foto"><img alt=""><u></u></figure><div id="baand"><i></i></div></div>
     <label class="f" for="tekst">Eller sæt teksten ind her</label>
     <textarea id="tekst" autocomplete="off" spellcheck="false"></textarea>
-    <div class="stak" style="margin-top:12px"><button class="k gul" type="button" id="tjek">Tjek beskeden</button></div>
+    <div class="stak" style="margin-top:14px"><button class="k gul" type="button" id="tjek">Tjek beskeden</button></div>
   </div>
   <div class="lille"><p>Prøv med et eksempel:</p><div class="eks" id="eks"></div>
   <p style="margin-top:18px">Har du mailen som fil (.eml)? Så kan jeg også se, om afsenderen er forfalsket. <button type="button" id="eml" style="background:none;border:0;padding:8px 0;text-decoration:underline;font-weight:700">Åbn mailfil</button></p></div>
 </section>
 
 <style>
-.hak{display:grid;gap:10px;margin-bottom:18px}.hak label{display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:center;min-height:64px;padding:10px 14px;border:3px solid var(--kant);border-radius:16px;background:#fff;cursor:pointer}
-.hak input{appearance:none;width:38px;height:38px;margin:0;border:3px solid var(--blaek);border-radius:10px;background:#fff}.hak input[type=radio]{border-radius:50%}.hak input:checked{background:var(--blaek) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23ffc53d' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17l6 6L25 9'/%3E%3C/svg%3E") center/cover}
-.hak label:has(input:checked){border-color:var(--blaek);background:#fff7e0}
-select{width:100%;min-height:64px;padding:12px 14px;border:3px solid var(--kant);border-radius:16px;background:#fff;color:var(--blaek);font-weight:700}
-.raab{background:var(--gul);color:var(--blaek);border-radius:22px;padding:18px;margin-bottom:16px}.raab b{display:block;font-size:26px;line-height:1.15;margin-bottom:4px}.raab p{margin:0}
+.hak{display:grid;gap:10px;margin-bottom:20px}.hak label{display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:center;min-height:66px;padding:10px 16px;border:2px solid rgba(255,255,255,.42);border-radius:20px;background:rgba(2,14,20,.42);cursor:pointer;transition:box-shadow .2s,border-color .2s}
+.hak input{appearance:none;width:38px;height:38px;margin:0;border:3px solid #fff;border-radius:12px;background:none}.hak input[type=radio]{border-radius:50%}.hak input:checked{border-color:#19f0cd;background:#19f0cd url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%2304161d' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17l6 6L25 9'/%3E%3C/svg%3E") center/cover}
+.hak label:has(input:checked){border-color:#19f0cd;box-shadow:0 0 26px -4px #19f0cd,inset 0 0 22px -10px #19f0cd}
 </style>
 <section data-v="opkald">
   <div class="raab"><b>Er de i røret nu? Læg på.</b><p>Det er ikke uhøfligt. En rigtig bank forstår det.</p></div>
@@ -132,7 +161,7 @@ select{width:100%;min-height:64px;padding:12px 14px;border:3px solid var(--kant)
     <select id="hvem"></select>
     <label class="f" for="nr" style="margin-top:20px">Hvilket nummer ringede?</label>
     <input id="nr" type="tel" inputmode="tel" autocomplete="off" placeholder="F.eks. 12 34 56 78">
-    <button class="k lys" type="button" data-foto="nummer" style="margin:12px 0 22px">Tag et billede af nummeret</button>
+    <button class="k lys" type="button" data-foto="nummer" style="margin:12px 0 24px">Tag et billede af nummeret</button>
     <h3>Hvad ville de have?</h3>
     <div class="hak" id="bedt"></div>
     <button class="k gul" type="button" id="tjekopkald">Tjek opkaldet</button>
@@ -140,27 +169,30 @@ select{width:100%;min-height:64px;padding:12px 14px;border:3px solid var(--kant)
 </section>
 
 <style>
-#dom{border-radius:26px;padding:26px 20px;margin-bottom:16px;color:#fff;background:var(--blaa)}#dom.farlig{background:var(--roed)}#dom.pas{background:var(--gul);color:var(--blaek)}#dom.kendt{background:var(--ro)}#dom.spam{background:#3d4f55}
-#dom svg{display:block;margin-bottom:12px}#dom h1{font-size:clamp(34px,9.4vw,48px);margin-bottom:12px}#dom p{font-size:22px;margin:0}#dom:focus{outline:none}
-#andre:empty,#kvit:empty{display:none}#grunde{margin:0;padding:0;list-style:none}#grunde li{padding:14px 0;border-top:2px solid #c9dcde;overflow-wrap:anywhere}#grunde li:first-child{border-top:0;padding-top:0}
-details summary{min-height:48px;padding:12px 0;font-weight:700;cursor:pointer}#laest{white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px;background:#fff;border-radius:12px;padding:12px}
+#dom{border-radius:34px;padding:30px 22px;margin-bottom:18px;text-align:center;--l1:#5fb4ff;--l2:#25d9ff;--flade:linear-gradient(165deg,#0f62a8,#072a55);box-shadow:0 0 70px -14px var(--l1)}
+#dom.farlig{--l1:#ff5470;--l2:#ffb31f;--flade:linear-gradient(165deg,#b10f31,#4a0315)}#dom.farlig::before{animation-duration:2.6s}#dom.pas{--l1:#fff3c4;--l2:#ff7a00;--flade:linear-gradient(165deg,#ffdf80,#ffa412);color:var(--blaek);box-shadow:0 0 70px -10px #ffb31f}#dom.kendt{--l1:#19f0cd;--l2:#8ffbe6;--flade:linear-gradient(165deg,#0a7f70,#043c39)}#dom.spam{--l1:#c9dfe3;--l2:#7b98a2;--flade:linear-gradient(165deg,#4b5f69,#1f2d34)}
+.ring{position:relative;width:136px;height:136px;margin:6px auto 22px;display:grid;place-items:center}.ring svg{width:92px;height:92px}.ring::before,.ring::after{content:"";position:absolute;inset:0;border-radius:50%;border:4px solid currentColor;opacity:.85}.ring::after{animation:puls 1.8s ease-out infinite}@keyframes puls{from{transform:scale(.92);opacity:.8}to{transform:scale(1.45);opacity:0}}
+#dom:not(.farlig,.pas) .ring::after{animation-duration:3.6s}
+#dom h1{font-size:clamp(33px,9vw,50px);margin-bottom:12px}#dom p{font-size:22px;margin:0}#dom:focus{outline:none}
+#andre:empty,#kvit:empty{display:none}#grunde{margin:0;padding:0;list-style:none}#grunde li{padding:14px 0;border-top:1.5px solid var(--kant);overflow-wrap:anywhere}#grunde li:first-child{border-top:0;padding-top:0}
+details summary{min-height:48px;padding:12px 0;font-weight:700;cursor:pointer}#laest{white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px;background:rgba(2,12,18,.6);border-radius:16px;padding:14px}
 </style>
 <section data-v="svar">
-  <div id="dom" tabindex="-1"></div>
+  <div id="dom" class="led" tabindex="-1"></div>
   <div class="ark" id="sted" hidden></div>
   <div class="ark" id="hvorfor"><h2>Hvorfor siger jeg det?</h2><ul id="grunde"></ul><p id="andre" class="lille" style="margin:14px 0 0"></p></div>
   <div class="stak" id="mere"></div>
 </section>
 
+<style>
+#trin ol{margin:0;padding:0;list-style:none;counter-reset:t;display:grid;gap:20px}#trin li{counter-increment:t;display:grid;grid-template-columns:48px 1fr;gap:14px}#trin li::before{content:counter(t);display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#19f0cd;color:var(--blaek);font:700 22px Titel,Hyper,sans-serif;box-shadow:0 0 22px -2px #19f0cd}#trin .k{margin-top:10px}
+#liste{display:grid;gap:14px;margin-top:18px}.firma{border:1.5px solid var(--kant);border-radius:24px;padding:18px;background:rgba(2,14,20,.42)}.firma h3{font-size:23px}.firma .stak{margin-top:12px}.firma p{margin:0;font-size:18px;color:var(--svag)}
+</style>
 <section data-v="hjaelp">
   <div class="raab"><b>Træk vejret. Vi tager det skridt for skridt.</b><p>Vælg det, der er sket. Jo før du ringer, jo bedre.</p></div>
   <div class="ark"><div class="hak" id="sket"></div><div id="trin"></div></div>
 </section>
 
-<style>
-#trin ol{margin:0;padding:0;list-style:none;counter-reset:t;display:grid;gap:18px}#trin li{counter-increment:t;display:grid;grid-template-columns:44px 1fr;gap:12px}#trin li::before{content:counter(t);display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--blaek);color:#fff;font-weight:700}#trin .k{margin-top:10px}
-#liste{display:grid;gap:12px;margin-top:16px}.firma{background:#fff;border-radius:18px;padding:16px}.firma h3{font-size:24px}.firma .stak{margin-top:10px}.firma p{margin:0;font-size:18px}
-</style>
 <section data-v="find">
   <div class="ark"><h2>Det rigtige sted</h2><p>Skriv navnet. Så viser jeg den rigtige side og det rigtige nummer.</p>
   <label class="f" for="soeg">Hvem leder du efter?</label><input id="soeg" type="search" placeholder="F.eks. Nordea, skat eller Netflix" autocomplete="off"><div id="liste"></div></div>
@@ -168,7 +200,7 @@ details summary{min-height:48px;padding:12px 0;font-weight:700;cursor:pointer}#l
 
 <section data-v="meld">
   <div class="ark"><h2>Meld den, så andre bliver advaret</h2><p id="hvad" style="overflow-wrap:anywhere"></p><h3>Hvad skete der?</h3><div class="hak" id="haendelse"></div><button class="k gul" type="button" id="send">Send</button><p id="kvit" role="status" style="margin:16px 0 0"></p></div>
-  <div class="lille"><h3>Ingen kan sværte en side til alene</h3><p>Der skal mindst fem forskellige mennesker til, og der skal også være tekniske tegn på svindel. Kendte firmaer kan ikke stemmes farlige. Dårlig service og irriterende reklamer tæller ikke som svindel.</p></div>
+  <div class="ark lille"><h3>Ingen kan sværte en side til alene</h3><p style="margin:0">Der skal mindst fem forskellige mennesker til, og der skal også være tekniske tegn på svindel. Kendte firmaer kan ikke stemmes farlige. Dårlig service og irriterende reklamer tæller ikke som svindel.</p></div>
 </section>
 
 <section data-v="ven">
@@ -196,7 +228,7 @@ const gaa = (tekst, u, kl = '') => `<a class="k ${kl}" href="${e(u)}" target="_b
 
 // ---------- sider ----------
 const SIDER = [...document.querySelectorAll('section[data-v]')].map(s => s.dataset.v); let sidste = null;
-function vis() { let v = location.hash.slice(1); if (!SIDER.includes(v) || ((v === 'svar' || v === 'meld') && !sidste)) v = 'hjem'; document.body.classList.toggle('hjem', v === 'hjem'); document.querySelectorAll('section[data-v]').forEach(s => s.classList.toggle('vis', s.dataset.v === v)); scrollTo(0, 0); if (v === 'svar') $('dom').focus({ preventScroll: true }); try { speechSynthesis.cancel(); } catch { } if (v === 'hjem') visVen(); if (v === 'hjem' || v === 'vagt') globalThis.fupStatus?.(); }
+function vis() { let v = location.hash.slice(1); if (!SIDER.includes(v) || ((v === 'svar' || v === 'meld') && !sidste)) v = 'hjem'; document.body.classList.toggle('hjem', v === 'hjem'); document.querySelectorAll('section[data-v]').forEach(s => s.classList.toggle('vis', s.dataset.v === v)); document.body.dataset.f = v === 'svar' ? sidste.niveau : ''; scrollTo(0, 0); if (v === 'svar') $('dom').focus({ preventScroll: true }); try { speechSynthesis.cancel(); } catch { } if (v === 'hjem') visVen(); if (v === 'hjem' || v === 'vagt') globalThis.fupStatus?.(); }
 const til = v => { if (location.hash.slice(1) === v) vis(); else location.hash = v; };
 addEventListener('hashchange', vis); $('tilbage').onclick = () => { const v = location.hash.slice(1); til(v === 'meld' ? 'svar' : v === 'svar' ? (sidste?.vagt ? 'hjem' : sidste?.slags === 'opkald' ? 'opkald' : 'besked') : 'hjem'); };
 document.addEventListener('click', ev => { const b = ev.target.closest('[data-til]'); if (b) til(b.dataset.til); });
@@ -206,7 +238,7 @@ function visVen() { const v = gem.hent('ven'); $('ven').innerHTML = v?.nr ? ring
 $('gemven').onclick = () => { const nr = $('vnr').value.trim(); gem.saet('ven', nr ? { navn: $('vnavn').value.trim(), nr } : null); til('hjem'); };
 
 // ---------- billede til tekst (alt sker på telefonen) ----------
-let laeser = null; const baand = p => { $('laeser').classList.add('vis'); $('laeser').querySelector('i').style.width = Math.max(3, p) + '%'; };
+let laeser = null; const baand = p => { $('laeser').classList.add('vis'); $('baand').firstChild.style.width = Math.max(3, p) + '%'; };
 const script = s => new Promise((ok, nej) => { const x = document.createElement('script'); x.src = s; x.onload = ok; x.onerror = nej; document.head.append(x); });
 async function klarLaeser() {
   if (laeser) return laeser; baand(4); if (!globalThis.Tesseract) await script('ocr/tesseract.min.js'); baand(10);
@@ -227,7 +259,7 @@ let fotoTil = 'besked';
 document.addEventListener('click', ev => { const b = ev.target.closest('[data-foto]'); if (!b) return; fotoTil = b.dataset.foto === 'nummer' ? 'nummer' : 'besked'; $(b.dataset.foto === 'galleri' ? 'fgalleri' : 'fkamera').click(); });
 async function medBillede(fil) {
   if (!fil) return; const felt = fotoTil === 'nummer' ? $('nr') : $('tekst');
-  if (fotoTil === 'nummer') felt.placeholder = 'Læser billedet …'; else $('laeser').scrollIntoView({ block: 'center' });
+  if (fotoTil === 'nummer') felt.placeholder = 'Læser billedet …'; else { const m = $('foto').querySelector('img'); if (m.src) URL.revokeObjectURL(m.src); m.src = URL.createObjectURL(fil); baand(3); m.decode?.().catch(() => { }).then(() => $('laeser').scrollIntoView({ block: 'center' })); }
   try { const t = await laes(fil);
     if (fotoTil === 'nummer') { const m = t.match(/(?:\+|00)?\d(?:[ .\-]?\d){7,13}/); felt.value = m ? Fup.visNr(Fup.rensNr(m[0])) : ''; felt.placeholder = m ? '' : 'Jeg kunne ikke læse det. Skriv det her.'; return; }
     felt.value = t; if (t.replace(/\W/g, '').length < 8) { fortael('Jeg kunne ikke læse teksten. Prøv igen tættere på, i godt lys og uden at ryste.'); return; } tjekBesked(true);
@@ -255,7 +287,7 @@ function ord_(x) { const op = x.slags === 'opkald';
   if (x.niveau === 'spam') return ['Det ligner reklame.', 'Irriterende, men ikke farligt. Du kan bare slette den.'];
   return ['Jeg fandt ingen tegn på fup.', 'Men jeg kan tage fejl. Er du i tvivl, så spørg en, du stoler på.']; }
 function tegnSvar() {
-  const x = sidste, [h, p] = ord_(x); $('dom').className = x.niveau; $('dom').innerHTML = `<svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true">${TEGN[x.niveau]}</svg><h1>${e(h)}</h1><p>${e(p)}</p>`;
+  const x = sidste, [h, p] = ord_(x); $('dom').className = 'led ' + x.niveau; if (location.hash === '#svar') document.body.dataset.f = x.niveau; if (x.niveau === 'farlig') try { navigator.vibrate?.([180, 90, 180]); } catch { } $('dom').innerHTML = `<div class="ring"><svg viewBox="0 0 72 72" aria-hidden="true">${TEGN[x.niveau]}</svg></div><h1>${e(h)}</h1><p>${e(p)}</p>`;
   const s = x.sted, b = $('sted'); b.hidden = !s || x.niveau === 'kendt' || (x.niveau === 'ukendt' && !x.firma);
   if (s) b.innerHTML = `<h2>${x.slags === 'opkald' ? 'Ring selv op her' : 'Vil du være sikker?'}</h2><p>${x.slags === 'opkald' ? 'Brug kun de her veje, ikke det nummer, de gav dig.' : `Gå selv til ${e(s.n)}. Er der noget om det, står det der.`}</p><div class="stak">${s.ring ? ring(s.n, s.ring) : ''}${gaa(s.login ? `Log ind på den rigtige ${s.n}` : `Gå til den rigtige ${s.n}`, s.login || s.url, s.ring ? 'lys' : '')}${!s.ring ? gaa('Find deres telefonnummer', s.kontakt || s.url, 'lys') : ''}</div>${s.app ? `<p class="lille" style="margin:14px 0 0">Eller åbn ${e(s.app)}, hvis du har den.</p>` : ''}`;
   const g = x.grunde.filter(g => x.niveau !== 'kendt' || g.p >= 20); $('grunde').innerHTML = (g.length ? g : [{ t: x.niveau === 'kendt' ? 'Adressen står på min liste over rigtige sider.' : 'Jeg kiggede på links, afsender, telefonnumre, stavning og ordvalg.' }]).slice(0, 3).map(g => `<li>${nb(g.t)}</li>`).join('') + (g.length > 3 ? `<li><details><summary>Vis ${g.length - 3} mere</summary>${g.slice(3).map(g => `<p>${nb(g.t)}</p>`).join('')}</details></li>` : '') + (x.billede ? `<li><details><summary>Se, hvad jeg læste på billedet</summary><div id="laest">${e(x.raa)}</div></details></li>` : '');
@@ -302,9 +334,9 @@ $('soeg').oninput = soeg; soeg();
 // ---------- vagten (kun i Android-appen) ----------
 const A = globalThis.FupAndroid;
 const POST = [['notis', 'Advarsler', 'Så jeg må vise dig en advarsel.'], ['besked', 'Sms, mail og beskeder', 'Jeg læser nye beskeder, når de lander, og siger til, hvis de ligner fup.'], ['link', 'Links', 'Jeg tjekker alle links, før de åbner. Vælg "Er det fup?" som din browser. Gode links åbner, som de plejer.'], ['opkald', 'Opkald', 'Jeg giver et råd, mens telefonen ringer.']];
-globalThis.fupStatus = () => { if (!A) return; const s = JSON.parse(A.status()), fra = POST.filter(p => !s[p[0]]), l = $('vagtlinje'); l.hidden = false; l.className = fra.length ? 'fra' : '';
-  l.innerHTML = `<svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4l14 5v10c0 9-6 14-14 17C12 33 6 28 6 19V9z"/>${fra.length ? '<path d="M20 12v9M20 27v.5"/>' : '<path d="M13 20l5 5 9-10"/>'}</svg><span>${fra.length === POST.length ? 'Vagten er slukket. Tryk her' : fra.length ? `Vagten mangler ${fra.length} ting. Tryk her` : 'Vagten er tændt'}</span>`;
-  $('poster').innerHTML = (s.fjern?.length ? `<div class="raab"><b>${e(s.fjern.join(' og '))} er på telefonen</b><p>Det lader andre se og styre den. Har du ikke selv valgt det, så slet det.</p></div>` : '') + POST.map(([k, t, d]) => `<div class="post"><h3>${t}</h3><p>${d}</p>${s[k] ? '<p class="til"><svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="15" fill="#0a6b62"/><path d="M8 15l5 5 9-10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>Tændt</p>' : `<button type="button" class="k gul" data-taend="${k}">Slå til</button>${k === 'besked' ? '<p class="lille">Siger telefonen "Begrænset indstilling"? Tryk på knappen her, så på de tre prikker øverst, og vælg "Tillad begrænsede indstillinger". Prøv så igen.</p><button type="button" class="k lys" data-taend="app" style="margin-top:10px">Åbn indstillinger for appen</button>' : ''}`}</div>`).join('');
+globalThis.fupStatus = () => { if (!A) return; const s = JSON.parse(A.status()), fra = POST.filter(p => !s[p[0]]), l = $('vagtlinje'); l.hidden = false; l.className = fra.length ? 'led fra' : 'led';
+  l.innerHTML = `<i></i><span>${fra.length === POST.length ? 'Vagten er slukket. Tryk her' : fra.length ? `Vagten mangler ${fra.length} ting. Tryk her` : 'Vagten er tændt'}</span>`;
+  $('poster').innerHTML = (s.fjern?.length ? `<div class="raab"><b>${e(s.fjern.join(' og '))} er på telefonen</b><p>Det lader andre se og styre den. Har du ikke selv valgt det, så slet det.</p></div>` : '') + POST.map(([k, t, d]) => `<div class="post"><h3>${t}</h3><p>${d}</p>${s[k] ? '<p class="til"><i></i>Tændt</p>' : `<button type="button" class="k gul" data-taend="${k}">Slå til</button>${k === 'besked' ? '<p class="lille">Siger telefonen "Begrænset indstilling"? Tryk på knappen her, så på de tre prikker øverst, og vælg "Tillad begrænsede indstillinger". Prøv så igen.</p><button type="button" class="k lys" data-taend="app" style="margin-top:10px">Åbn indstillinger for appen</button>' : ''}`}</div>`).join('');
   $('log').innerHTML = (s.log || []).slice(0, 10).map(x => `<li>${e(x.titel)}<small>${e(new Date(x.t).toLocaleString('da-DK', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }))}</small></li>`).join('') || '<li>Der har ikke været noget endnu.</li>'; };
 document.addEventListener('click', ev => { const b = ev.target.closest('[data-taend]'); if (b && A) A.aabn(b.dataset.taend); });
 const ordKlar = () => new Promise(ok => { const t0 = Date.now(), f = () => globalThis.FupOrd || Date.now() - t0 > 4000 ? ok() : setTimeout(f, 40); f(); });
