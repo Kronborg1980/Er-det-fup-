@@ -19,7 +19,7 @@ adb shell input keyevent KEYCODE_HOME; sleep 2
 
 echo '--- beskeder'
 adb emu sms send 4512345678 'Nordea: Din konto er midlertidigt spaerret. Bekraeft dine oplysninger inden 24 timer her: https://nordea-sikkerhed.top/login'
-vent 'Stop! Det ligner fup'; sig $? 'falsk sms giver advarsel af sig selv'; billede 2sms
+vent 'Stop! Det ligner fup'; sig $? 'falsk sms giver advarsel af sig selv'; for n in 1 2 3 4; do sleep 2; billede 2sms$n; done
 adb shell cmd statusbar expand-notifications; sleep 2; billede 3liste; adb shell cmd statusbar collapse
 adb shell pm list packages | grep -E 'messaging|mms' ; noter
 F=$(noter | wc -l); adb emu sms send 4512345679 'Husk din tid hos tandlaegen i morgen kl. 10.15. Hilsen klinikken'; sleep 12
