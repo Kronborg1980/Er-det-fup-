@@ -1,0 +1,15 @@
+<!DOCTYPE html><meta charset="utf-8"><script src="konfig.js"></script><script src="kendte.js"></script><script src="motor.js"></script><script src="ord.js"></script>
+<script>
+// Den usynlige side, som vagten bruger. Samme motor som i appen.
+const API = (FupKonfig.api || '').replace(/\/$/, ''), sha = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
+async function faelles(noegle) { if (!API) return null; try { const h = await sha(noegle), r = await (await fetch(`${API}/tjek?p=${h.slice(0, 5)}`, { signal: AbortSignal.timeout(1500) })).json(); return r.find(x => x.h === h) || null; } catch { return null; } }
+async function vurder(id, ind) {
+  let r = null;
+  try {
+    if (ind.slags === 'link') { const x = Fup.link(ind.tekst), s = x.firma || x.niveau === 'kendt' ? null : await faelles('side:' + x.dom); if (s && ['farlig', 'pas'].includes(s.status) && x.niveau !== 'farlig') { x.niveau = s.status; x.grunde.unshift({ p: 90, t: s.hvorfor }); } r = x; }
+    else if (ind.slags === 'opkald') { const n = Fup.rensNr(ind.tekst), b = FupKendte.brands.find(b => b.t && b.t.includes(n)), s = n ? await faelles('nummer:' + n) : null; const t = !n ? ['skjult', 'Skjult nummer', 'Du kan ikke se, hvem der ringer. Giv aldrig koder, og flyt ikke penge.'] : b ? ['kendt', `Der står ${b.n}s nummer`, 'Det kan være forfalsket. Vil de have en kode eller penge, så læg på, og ring selv op.'] : s ? ['meldt', 'Andre har meldt nummeret', 'Vær forsigtig. Giv aldrig koder, og flyt ikke penge.'] : /^\+/.test(n) ? ['udland', 'Udenlandsk nummer', 'Venter du ikke et opkald, så lad det ringe. Ring ikke tilbage.'] : ['ukendt', 'Ukendt nummer', 'Giv aldrig koder, og flyt ikke penge for en, der ringer op.']; r = { niveau: 'pas', art: t[0], titel: t[1], grunde: [{ t: t[2] }], firma: b && b.n }; }
+    else r = Fup.besked(ind.tekst, { fra: ind.fra || undefined });
+  } catch (e) { console.error(e); }
+  Bro.svar(id, r ? JSON.stringify({ niveau: r.niveau, point: r.point || 0, art: r.art, titel: r.titel, firma: r.firma || null, host: r.host || null, ring: r.ring || null, grunde: (r.grunde || []).filter(g => g.p !== 0).slice(0, 3).map(g => g.t) }) : '');
+}
+</script>

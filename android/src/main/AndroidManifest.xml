@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.INTERNET"/>
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+  <queries>
+    <intent><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="https"/></intent>
+    <intent><action android:name="android.intent.action.TTS_SERVICE"/></intent>
+    <intent><action android:name="android.media.action.IMAGE_CAPTURE"/></intent>
+    <package android:name="com.anydesk.anydeskandroid"/>
+    <package android:name="com.teamviewer.quicksupport.market"/>
+    <package android:name="com.teamviewer.host.market"/>
+    <package android:name="com.teamviewer.teamviewer.market.mobile"/>
+    <package android:name="com.carriez.flutter_hbb"/>
+    <package android:name="com.sand.airdroid"/>
+    <package android:name="com.sand.airmirror"/>
+    <package android:name="com.logmein.rescuemobile"/>
+    <package android:name="com.zoho.assist.agent"/>
+  </queries>
+  <application android:label="@string/navn" android:icon="@mipmap/ikon" android:theme="@style/App" android:allowBackup="false" android:usesCleartextTraffic="false" android:supportsRtl="true">
+    <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:configChanges="orientation|screenSize|keyboardHidden|uiMode|screenLayout|smallestScreenSize">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+      <intent-filter android:label="@string/navn"><action android:name="android.intent.action.SEND"/><category android:name="android.intent.category.DEFAULT"/><data android:mimeType="text/plain"/><data android:mimeType="image/*"/></intent-filter>
+      <intent-filter android:label="@string/navn"><action android:name="android.intent.action.PROCESS_TEXT"/><category android:name="android.intent.category.DEFAULT"/><data android:mimeType="text/plain"/></intent-filter>
+    </activity>
+    <activity android:name=".LinkVagt" android:exported="true" android:theme="@style/Usynlig" android:excludeFromRecents="true" android:noHistory="true" android:taskAffinity="">
+      <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="http"/><data android:scheme="https"/></intent-filter>
+    </activity>
+    <service android:name=".NotisVagt" android:exported="true" android:label="@string/navn" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+      <intent-filter><action android:name="android.service.notification.NotificationListenerService"/></intent-filter>
+    </service>
+    <service android:name=".OpkaldVagt" android:exported="true" android:permission="android.permission.BIND_SCREENING_SERVICE">
+      <intent-filter><action android:name="android.telecom.CallScreeningService"/></intent-filter>
+    </service>
+  </application>
+</manifest>

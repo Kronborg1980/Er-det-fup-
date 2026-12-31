@@ -69,6 +69,7 @@ body:not(.hjem) #top{display:block}
 
 <main>
 <section data-v="hjem" class="vis">
+  <button type="button" id="vagtlinje" data-til="vagt" hidden></button>
   <div class="stak">
     <button class="stor" data-til="besked"><i><svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"><path d="M5 8h30v20H19l-8 7v-7H5z"/><path d="M12 15h16M12 21h10" stroke-linecap="round"/></svg></i><div><b>Jeg har fået en besked</b><span>Sms, mail eller link</span></div></button>
     <button class="stor" data-til="opkald"><i><svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"><path d="M9 5l7 1 2 8-4 4c2 4 4 6 8 8l4-4 8 2 1 7c-1 3-3 4-6 4C17 34 6 23 5 11c0-3 1-5 4-6z"/></svg></i><div><b>Nogen har ringet til mig</b><span>Banken, politiet eller andre</span></div></button>
@@ -80,6 +81,16 @@ body:not(.hjem) #top{display:block}
     <li><svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="17" fill="#ffc53d"/><path d="M10 10l14 14M24 10L10 24" stroke="#08222a" stroke-width="4" stroke-linecap="round"/></svg><div>At de kender dit CPR-nummer, beviser <b>ingenting</b>. Millioner af numre er lækket.</div></li>
   </ul>
   <div id="ven" style="margin-top:26px"></div>
+</section>
+
+<style>
+#vagtlinje{display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:center;width:100%;min-height:72px;margin:0 0 14px;padding:12px 16px;border:3px solid #fff;border-radius:20px;background:var(--ro);color:#fff;font-weight:700;text-align:left}#vagtlinje[hidden]{display:none}#vagtlinje.fra{background:var(--roed)}
+.post{background:#fff;border-radius:18px;padding:16px;margin-bottom:12px}.post p{margin:0 0 12px}.post .til{display:flex;align-items:center;gap:10px;margin:0;color:var(--ro);font-weight:700}.post .k+.lille{margin:12px 0 0}
+#log{margin:0;padding:0;list-style:none}#log li{padding:10px 0;border-top:2px solid #c9dcde}#log li:first-child{border:0}#log small{display:block;font-size:16px}
+</style>
+<section data-v="vagt">
+  <div class="ark"><h2>Vagten</h2><p>Når vagten er tændt, holder den selv øje. Du skal ikke gøre noget. Alt bliver på telefonen.</p><div id="poster"></div></div>
+  <div class="ark"><h2>Seneste advarsler</h2><ul id="log"></ul></div>
 </section>
 
 <style>
@@ -185,9 +196,9 @@ const gaa = (tekst, u, kl = '') => `<a class="k ${kl}" href="${e(u)}" target="_b
 
 // ---------- sider ----------
 const SIDER = [...document.querySelectorAll('section[data-v]')].map(s => s.dataset.v); let sidste = null;
-function vis() { let v = location.hash.slice(1); if (!SIDER.includes(v) || ((v === 'svar' || v === 'meld') && !sidste)) v = 'hjem'; document.body.classList.toggle('hjem', v === 'hjem'); document.querySelectorAll('section[data-v]').forEach(s => s.classList.toggle('vis', s.dataset.v === v)); scrollTo(0, 0); if (v === 'svar') $('dom').focus({ preventScroll: true }); try { speechSynthesis.cancel(); } catch { } if (v === 'hjem') visVen(); }
+function vis() { let v = location.hash.slice(1); if (!SIDER.includes(v) || ((v === 'svar' || v === 'meld') && !sidste)) v = 'hjem'; document.body.classList.toggle('hjem', v === 'hjem'); document.querySelectorAll('section[data-v]').forEach(s => s.classList.toggle('vis', s.dataset.v === v)); scrollTo(0, 0); if (v === 'svar') $('dom').focus({ preventScroll: true }); try { speechSynthesis.cancel(); } catch { } if (v === 'hjem') visVen(); if (v === 'hjem' || v === 'vagt') globalThis.fupStatus?.(); }
 const til = v => { if (location.hash.slice(1) === v) vis(); else location.hash = v; };
-addEventListener('hashchange', vis); $('tilbage').onclick = () => { const v = location.hash.slice(1); til(v === 'meld' ? 'svar' : v === 'svar' ? (sidste?.slags === 'opkald' ? 'opkald' : 'besked') : 'hjem'); };
+addEventListener('hashchange', vis); $('tilbage').onclick = () => { const v = location.hash.slice(1); til(v === 'meld' ? 'svar' : v === 'svar' ? (sidste?.vagt ? 'hjem' : sidste?.slags === 'opkald' ? 'opkald' : 'besked') : 'hjem'); };
 document.addEventListener('click', ev => { const b = ev.target.closest('[data-til]'); if (b) til(b.dataset.til); });
 
 // ---------- en, du stoler på ----------
@@ -229,7 +240,7 @@ $('eml').onclick = () => $('feml').click(); $('feml').onchange = async ev => { c
 // ---------- tjek ----------
 const EKS = [['Falsk Netflix', 'Fra: Netflix <service@netflix-konto.click>\n\nDin betaling blev afvist. Opdater dine betalingsoplysninger inden 48 timer, ellers bliver dit abonnement lukket: https://netflix-konto.click/login'], ['Falsk bank', 'Hej. Vi har registreret en mistænkelig overførsel på 14.500 kr. Ring straks til din bankrådgiver på 12 34 56 78 for at stoppe den.\nHilsen Nordea'], ['Falsk told', 'Din pakke er tilbageholdt i tolden. Der mangler at blive betalt 24,95 kr. Betal her: https://told-dk.info/betal'], ['Ægte sms', 'Husk din tid hos tandlægen i morgen kl. 10.15. Kan du ikke komme, så ring på 12 34 56 78.']];
 $('eks').innerHTML = EKS.map((x, i) => `<button type="button" data-eks="${i}">${x[0]}</button>`).join(''); $('eks').onclick = ev => { const b = ev.target.closest('[data-eks]'); if (b) { $('tekst').value = EKS[b.dataset.eks][1]; tjekBesked(); } };
-function tjekBesked(billede = false) { const t = $('tekst').value.trim(); if (!t) { fortael('Der står ikke noget endnu. Tag et billede, eller sæt teksten ind.'); return; } $('besked-info')?.remove(); sidste = Fup.besked(t, { billede }); sidste.raa = t; sidste.billede = billede; tegnSvar(); til('svar'); spoergAndre(); }
+function tjekBesked(billede = false, mere = {}) { const t = $('tekst').value.trim(); if (!t) { fortael('Der står ikke noget endnu. Tag et billede, eller sæt teksten ind.'); return; } $('besked-info')?.remove(); sidste = Fup.besked(t, { billede, fra: mere.fra }); sidste.raa = t; sidste.vagt = mere.link; sidste.billede = billede; tegnSvar(); til('svar'); spoergAndre(); }
 $('tjek').onclick = () => tjekBesked();
 $('hvem').innerHTML = '<option value="">Det ved jeg ikke</option>' + ['bank', 'politi', 'stat', 'pakke', 'tele', 'konto', 'betaling'].map(ty => Fup.alleSteder().filter(s => s.type === ty).map(s => `<option>${e(s.n)}</option>`).join('')).join('') + '<option value="andet">En anden</option>';
 const BEDT = [['mitid', 'Min kode eller mit MitID'], ['flyt', 'At jeg skulle flytte penge'], ['hent', 'Komme og hente kort eller penge'], ['fjern', 'At jeg skulle hente et program'], ['kort', 'Mit kortnummer eller pinkode'], ['skynd', 'At jeg skulle skynde mig'], ['hemmelig', 'At jeg ikke måtte sige det til nogen'], ['cpr', 'De kendte mit CPR-nummer']];
@@ -248,9 +259,10 @@ function tegnSvar() {
   const s = x.sted, b = $('sted'); b.hidden = !s || x.niveau === 'kendt' || (x.niveau === 'ukendt' && !x.firma);
   if (s) b.innerHTML = `<h2>${x.slags === 'opkald' ? 'Ring selv op her' : 'Vil du være sikker?'}</h2><p>${x.slags === 'opkald' ? 'Brug kun de her veje, ikke det nummer, de gav dig.' : `Gå selv til ${e(s.n)}. Er der noget om det, står det der.`}</p><div class="stak">${s.ring ? ring(s.n, s.ring) : ''}${gaa(s.login ? `Log ind på den rigtige ${s.n}` : `Gå til den rigtige ${s.n}`, s.login || s.url, s.ring ? 'lys' : '')}${!s.ring ? gaa('Find deres telefonnummer', s.kontakt || s.url, 'lys') : ''}</div>${s.app ? `<p class="lille" style="margin:14px 0 0">Eller åbn ${e(s.app)}, hvis du har den.</p>` : ''}`;
   const g = x.grunde.filter(g => x.niveau !== 'kendt' || g.p >= 20); $('grunde').innerHTML = (g.length ? g : [{ t: x.niveau === 'kendt' ? 'Adressen står på min liste over rigtige sider.' : 'Jeg kiggede på links, afsender, telefonnumre, stavning og ordvalg.' }]).slice(0, 3).map(g => `<li>${nb(g.t)}</li>`).join('') + (g.length > 3 ? `<li><details><summary>Vis ${g.length - 3} mere</summary>${g.slice(3).map(g => `<p>${nb(g.t)}</p>`).join('')}</details></li>` : '') + (x.billede ? `<li><details><summary>Se, hvad jeg læste på billedet</summary><div id="laest">${e(x.raa)}</div></details></li>` : '');
-  $('andre').textContent = ''; const v = gem.hent('ven'), kanTale = 'speechSynthesis' in globalThis, sms = `Kan du hjælpe mig? Er det her fup?\n\n${(x.raa || 'Jeg er blevet ringet op af ' + (x.firma || 'nogen') + (x.numre?.[0] ? ' fra ' + Fup.visNr(x.numre[0]) : '')).slice(0, 400).replace(/https?:\/\//g, '').replace(/\.(?=\w)/g, ' . ')}`;
-  $('mere').innerHTML = (v?.nr ? ring(v.navn || 'din hjælper', v.nr, 'lys') + `<a class="k lys" href="sms:${e(tlf(v.nr).slice(4))}?body=${encodeURIComponent(sms)}">Send den til ${e(v.navn || 'din hjælper')}</a>` : '') + (kanTale ? '<button class="k lys" type="button" id="hoejt">Læs højt for mig</button>' : '') + (maalFor(x) ? '<button class="k lys" type="button" data-til="meld">Meld den</button>' : '') + (['farlig', 'pas'].includes(x.niveau) ? '<button class="k gul" type="button" data-til="hjaelp">Jeg er kommet til at trykke</button>' : '');
-  if (kanTale && $('hoejt')) $('hoejt').onclick = () => { const u = new SpeechSynthesisUtterance([h, p, ...g.slice(0, 3).map(g => g.t), s && s.ring ? `Ring selv til ${s.n} på ${s.ring}.` : ''].join(' ')); u.lang = 'da-DK'; u.rate = .9; const st = speechSynthesis.getVoices().find(v => /^da/i.test(v.lang)); if (st) u.voice = st; speechSynthesis.cancel(); speechSynthesis.speak(u); };
+  $('andre').textContent = ''; const v = gem.hent('ven'), kanTale = !!globalThis.FupAndroid || 'speechSynthesis' in globalThis, sms = `Kan du hjælpe mig? Er det her fup?\n\n${(x.raa || 'Jeg er blevet ringet op af ' + (x.firma || 'nogen') + (x.numre?.[0] ? ' fra ' + Fup.visNr(x.numre[0]) : '')).slice(0, 400).replace(/https?:\/\//g, '').replace(/\.(?=\w)/g, ' . ')}`;
+  $('mere').innerHTML = (v?.nr ? ring(v.navn || 'din hjælper', v.nr, 'lys') + `<a class="k lys" href="sms:${e(tlf(v.nr).slice(4))}?body=${encodeURIComponent(sms)}">Send den til ${e(v.navn || 'din hjælper')}</a>` : '') + (kanTale ? '<button class="k lys" type="button" id="hoejt">Læs højt for mig</button>' : '') + (maalFor(x) ? '<button class="k lys" type="button" data-til="meld">Meld den</button>' : '') + (['farlig', 'pas'].includes(x.niveau) ? '<button class="k gul" type="button" data-til="hjaelp">Jeg er kommet til at trykke</button>' : '') + (x.vagt && A ? '<button type="button" id="alligevel" style="min-height:56px;border:0;background:none;color:#fff;text-decoration:underline">Jeg er sikker. Åbn linket alligevel</button>' : '');
+  if ($('alligevel')) { let n = 0; $('alligevel').onclick = ev => { if (n++) A.link(x.vagt); else ev.target.textContent = 'Skriv aldrig kode eller kortnummer der. Tryk igen for at åbne'; }; }
+  if (kanTale && $('hoejt')) $('hoejt').onclick = () => { const ud = [h, p, ...g.slice(0, 3).map(g => g.t), s && s.ring ? `Ring selv til ${s.n} på ${s.ring}.` : ''].join(' '); if (globalThis.FupAndroid) return FupAndroid.laes(ud); const u = new SpeechSynthesisUtterance(ud); u.lang = 'da-DK'; u.rate = .9; const st = speechSynthesis.getVoices().find(v => /^da/i.test(v.lang)); if (st) u.voice = st; speechSynthesis.cancel(); speechSynthesis.speak(u); };
   $('hvad').textContent = maalFor(x)?.vis || ''; $('kvit').textContent = ''; $('send').disabled = false;
 }
 
@@ -287,13 +299,26 @@ function soeg() { const q = $('soeg').value.trim().toLowerCase(), a = Fup.alleSt
   $('liste').innerHTML = a.map(s => `<div class="firma"><h3>${e(s.n)}</h3><p>${e(new URL(s.url).hostname.replace(/^www\./, ''))}</p><div class="stak">${s.ring ? ring(s.n, s.ring) : ''}${gaa(s.login ? 'Log ind på den rigtige side' : 'Gå til den rigtige side', s.login || s.url, 'lys')}${!s.ring && s.kontakt ? gaa('Find deres telefonnummer', s.kontakt, 'lys') : ''}</div>${!s.ring ? '<p style="margin-top:10px">Jeg har ikke et bekræftet nummer. Find det på deres egen side.</p>' : ''}</div>`).join('') || '<p>Den kender jeg ikke. Skriv selv adressen fra et brev, en regning eller dit kort. Brug ikke linket i beskeden.</p>'; }
 $('soeg').oninput = soeg; soeg();
 
+// ---------- vagten (kun i Android-appen) ----------
+const A = globalThis.FupAndroid;
+const POST = [['notis', 'Advarsler', 'Så jeg må vise dig en advarsel.'], ['besked', 'Sms, mail og beskeder', 'Jeg læser nye beskeder, når de lander, og siger til, hvis de ligner fup.'], ['link', 'Links', 'Jeg tjekker alle links, før de åbner. Vælg "Er det fup?" som din browser. Gode links åbner, som de plejer.'], ['opkald', 'Opkald', 'Jeg giver et råd, mens telefonen ringer.']];
+globalThis.fupStatus = () => { if (!A) return; const s = JSON.parse(A.status()), fra = POST.filter(p => !s[p[0]]), l = $('vagtlinje'); l.hidden = false; l.className = fra.length ? 'fra' : '';
+  l.innerHTML = `<svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4l14 5v10c0 9-6 14-14 17C12 33 6 28 6 19V9z"/>${fra.length ? '<path d="M20 12v9M20 27v.5"/>' : '<path d="M13 20l5 5 9-10"/>'}</svg><span>${fra.length === POST.length ? 'Vagten er slukket. Tryk her' : fra.length ? `Vagten mangler ${fra.length} ting. Tryk her` : 'Vagten er tændt'}</span>`;
+  $('poster').innerHTML = (s.fjern?.length ? `<div class="raab"><b>${e(s.fjern.join(' og '))} er på telefonen</b><p>Det lader andre se og styre den. Har du ikke selv valgt det, så slet det.</p></div>` : '') + POST.map(([k, t, d]) => `<div class="post"><h3>${t}</h3><p>${d}</p>${s[k] ? '<p class="til"><svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="15" fill="#0a6b62"/><path d="M8 15l5 5 9-10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>Tændt</p>' : `<button type="button" class="k gul" data-taend="${k}">Slå til</button>${k === 'besked' ? '<p class="lille">Siger telefonen "Begrænset indstilling"? Tryk på knappen her, så på de tre prikker øverst, og vælg "Tillad begrænsede indstillinger". Prøv så igen.</p><button type="button" class="k lys" data-taend="app" style="margin-top:10px">Åbn indstillinger for appen</button>' : ''}`}</div>`).join('');
+  $('log').innerHTML = (s.log || []).slice(0, 10).map(x => `<li>${e(x.titel)}<small>${e(new Date(x.t).toLocaleString('da-DK', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }))}</small></li>`).join('') || '<li>Der har ikke været noget endnu.</li>'; };
+document.addEventListener('click', ev => { const b = ev.target.closest('[data-taend]'); if (b && A) A.aabn(b.dataset.taend); });
+const ordKlar = () => new Promise(ok => { const t0 = Date.now(), f = () => globalThis.FupOrd || Date.now() - t0 > 4000 ? ok() : setTimeout(f, 40); f(); });
+globalThis.fupModtag = async o => { if (o.side) return til(o.side); if (o.slags === 'billede') { fotoTil = 'besked'; til('besked'); vis(); return medBillede(await (await fetch('/_delt')).blob()); }
+  if (o.slags === 'opkald') { $('nr').value = Fup.visNr(Fup.rensNr(o.tekst || '')); if (o.fra) $('hvem').value = o.fra; return til('opkald'); }
+  if (o.tekst) { await ordKlar(); $('tekst').value = o.tekst; tjekBesked(false, { fra: o.fra, link: o.slags === 'link' ? o.tekst : null }); } };
+
 // ---------- start: del fra andre apps (Android) og gem til brug uden net ----------
 async function start() { const p = new URLSearchParams(location.search), t = ['title', 'text', 'url'].map(k => p.get(k)).filter(Boolean).join('\n'); if (p.has('delt') || t) history.replaceState(null, '', location.pathname);
   if (p.has('delt')) { try { const c = await caches.open('fup-delt'), f = await c.match('billede'), d = await c.match('tekst'); await caches.delete('fup-delt'); til('besked'); vis(); if (f) return medBillede(await f.blob()); if (d) { $('tekst').value = await d.text(); return tjekBesked(); } } catch { } } else if (t) { $('tekst').value = t; return tjekBesked(); }
   vis(); }
-if (K.offline !== false && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
+if (!A && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
 globalThis.claude?.hot?.snapshot?.(() => ({ t: $('tekst').value, n: $('nr').value }));
-visVen(); if (globalThis.claude?.hot?.ready) claude.hot.ready(d => { if (d?.t) $('tekst').value = d.t; if (d?.n) $('nr').value = d.n; }); start();
+fupStatus(); visVen(); if (globalThis.claude?.hot?.ready) claude.hot.ready(d => { if (d?.t) $('tekst').value = d.t; if (d?.n) $('nr').value = d.n; }); start();
 }
 </script>
 </body>
