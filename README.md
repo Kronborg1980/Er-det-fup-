@@ -14,14 +14,14 @@ Hjælper folk uden it-erfaring med at afgøre, om en besked, en mail, et link el
 
 ## Sæt den op
 
-1. På GitHub: vælg **Settings → Pages → Source: GitHub Actions**. Så udgives appen af sig selv.
+1. På GitHub: **Settings → Pages → Deploy from a branch → main → / (root)**. Så ligger appen på `kronborg1980.github.io/Er-det-fup-/`.
 2. I Cloudflare: **Workers & Pages → Create → Import a repository**. Vælg repoet, og sæt **Root directory** til `server`. Databasen bliver oprettet automatisk.
 3. På Workeren under **Settings → Variables and Secrets** tilføjer du to hemmelige værdier (type *Secret*):
    - `SALT`: en lang, tilfældig tekst. Må ikke ændres senere.
    - `ADMIN_KEY`: en anden lang tekst på mindst 16 tegn. Bruges, når du afgør tvivlssager.
 4. Skriv Workerens adresse i `app/konfig.js` under `api`.
 
-Udvidelsen: hent `udvidelse.zip` fra siden, pak den ud, åbn `chrome://extensions`, slå **Udviklertilstand** til, og vælg **Indlæs upakket**.
+Udvidelsen: hent `app/udvidelse.zip`, pak den ud, åbn `chrome://extensions`, slå **Udviklertilstand** til, og vælg **Indlæs upakket**.
 
 ## Sådan afgør fællesskabet en sag
 
