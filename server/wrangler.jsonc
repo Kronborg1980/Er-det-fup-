@@ -4,6 +4,8 @@
   "compatibility_date": "2026-12-01",
   // Databasen oprettes af Cloudflare selv ved første udgivelse.
   "d1_databases": [{ "binding": "DB" }],
+  // Gratis AI til "Spørg hjælperen". Ingen nøgle nødvendig.
+  "ai": { "binding": "AI" },
   // Henter den internationale svindelliste hver time.
   "triggers": { "crons": ["17 * * * *"] },
   "observability": { "enabled": true }

@@ -7,6 +7,7 @@ Hjælper folk uden it-erfaring med at afgøre, om en besked, en mail, et link el
 | `app/` | Appen til telefonen (GitHub Pages) |
 | `app/motor.js` | Motoren, der vurderer. Bruges af alle tre dele |
 | `app/kendte.js` | Kendte firmaer med rigtige sider og telefonnumre. Ret her |
+| `app/hjaelper.js` | Hjælperens regler. AI'en kan aldrig overtrumfe dem |
 | `app/konfig.js` | Navn og adresse på den fælles database |
 | `udvidelse/` | Udvidelse til Chrome og Edge på computeren |
 | `android/` | Android-appen med vagten, der kører selv. Bygges af GitHub |
@@ -20,7 +21,7 @@ Hjælper folk uden it-erfaring med at afgøre, om en besked, en mail, et link el
 3. På Workeren under **Settings → Variables and Secrets** tilføjer du to hemmelige værdier (type *Secret*):
    - `SALT`: en lang, tilfældig tekst. Må ikke ændres senere.
    - `ADMIN_KEY`: en anden lang tekst på mindst 16 tegn. Bruges, når du afgør tvivlssager.
-4. Skriv Workerens adresse i `app/konfig.js` under `api`.
+4. Kald Workeren `er-det-fup`, så finder appen den selv. Hedder den noget andet, så ret adressen i `app/konfig.js`.
 
 Udvidelsen: hent `app/udvidelse.zip`, pak den ud, åbn `chrome://extensions`, slå **Udviklertilstand** til, og vælg **Indlæs upakket**.
 
@@ -44,9 +45,13 @@ De færdige filer ligger i grenen [`byg`](../../tree/byg).
 
 Reglerne står i `server/src/regler.js`.
 
+## Hjælperen
+
+"Spørg hjælperen" bruger Cloudflares gratis Workers AI. Den er slået til i `server/wrangler.jsonc` og kræver ingen nøgle. Er AI'en nede, eller er dagens kvote brugt, svarer de faste regler i `app/hjaelper.js` i stedet. CPR-nummer, kortnummer, koder og resten af links bliver fjernet, før noget sendes. Samtalen bliver ikke gemt.
+
 ## Privatliv
 
-- Beskeder og billeder bliver læst på telefonen og sendes ingen steder.
+- Beskeder og billeder bliver læst på telefonen og sendes ingen steder, medmindre man selv trykker "Spørg hjælperen". Så sendes teksten til AI'en uden CPR, kortnummer og koder.
 - Når appen slår op i den fælles liste, sender den kun de første 5 tegn af et fingeraftryk.
 - Mailadresser og telefonnumre gemmes kun som fingeraftryk, og der er ingen liste, man kan bladre i.
 

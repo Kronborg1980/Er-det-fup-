@@ -9,6 +9,6 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: node test/beskeder.mjs && node test/regler.mjs
+      - run: node test/beskeder.mjs && node test/regler.mjs && node test/hjaelper.mjs
       - name: Udvidelsen skal bruge samme motor som appen
         run: for f in kendte motor ord konfig; do cmp app/$f.js udvidelse/$f.js; done

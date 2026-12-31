@@ -6,8 +6,8 @@ class H(http.server.SimpleHTTPRequestHandler):
 s=http.server.ThreadingHTTPServer(('127.0.0.1',8801),functools.partial(H,directory=R)); threading.Thread(target=s.serve_forever,daemon=True).start()
 U='http://127.0.0.1:8801/'
 with sync_playwright() as p:
-    b=p.chromium.launch(); c=b.new_context(viewport={'width':390,'height':844},device_scale_factor=1.5); g=c.new_page(); fejl=[]
-    g.on('pageerror',lambda e:fejl.append(str(e))); g.on('console',lambda m:fejl.append(m.text) if m.type=='error' else None)
+    b=p.chromium.launch(); c=b.new_context(viewport={'width':390,'height':844},device_scale_factor=1.5); c.route('**/*.workers.dev/**',lambda r:r.fulfill(status=404,body='')); g=c.new_page(); fejl=[]
+    g.on('pageerror',lambda e:fejl.append(str(e))); g.on('console',lambda m:fejl.append(m.text) if m.type=='error' and '404' not in m.text and 'CORS' not in m.text and 'ERR_FAILED' not in m.text else None)
     g.goto(U); g.wait_for_timeout(700); g.screenshot(path=UD+'/1hjem.png',full_page=True)
     g.click('[data-til=besked]'); g.wait_for_timeout(200); g.screenshot(path=UD+'/2besked.png',full_page=True)
     for i,(n) in enumerate(['netflix','bank','told','aegte']):

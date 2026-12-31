@@ -3,6 +3,7 @@
    Mailadresser og telefonnumre gemmes kun som fingeraftryk. Der findes ingen liste, man kan bladre i. */
 import '../../app/kendte.js'; import '../../app/motor.js';
 import { afgoer, vaegt, HAENDELSER } from './regler.js';
+import { hjaelp } from './hjaelper.js';
 const Fup = globalThis.Fup, DAG = 864e5;
 const SKEMA = [
   `CREATE TABLE IF NOT EXISTS maal (h TEXT PRIMARY KEY, p TEXT NOT NULL, type TEXT NOT NULL, vis TEXT, bevis INTEGER DEFAULT 0, beskyttet INTEGER DEFAULT 0, udefra INTEGER DEFAULT 0, laast TEXT, status TEXT DEFAULT 'ukendt', hvorfor TEXT, tjek INTEGER DEFAULT 0, tid INTEGER)`,
@@ -50,6 +51,19 @@ async function rapport(req, env) {
   const r = await regnUd(db, h, type); return svar({ ok: true, status: r.status, besked: r.hvorfor });
 }
 
+/* Hjælperen. Der gemmes kun et tal for, hvor mange gange den er brugt i dag, så den gratis kvote ikke bliver tømt af én. */
+const HJEM = ['https://kronborg1980.github.io', 'https://appassets.androidplatform.net'];
+async function spoerg(req, env) {
+  const o = req.headers.get('origin') || ''; if (!(env.TILLADTE ? env.TILLADTE.split(',') : HJEM).includes(o)) return fejl('Ingen adgang', 403);
+  const tekst = await req.text(); if (tekst.length > 12000) return fejl('For stor', 413); let d; try { d = JSON.parse(tekst); } catch { return fejl('Ugyldig'); }
+  if (!/^[a-f0-9-]{20,40}$/i.test(String(d.enhed || ''))) return fejl('Ugyldig'); const salt = env.SALT; if (!salt) return fejl('Serveren mangler SALT', 500);
+  await skema(env.DB); const nu = Date.now(), dag = Math.floor(nu / DAG), ip = req.headers.get('cf-connecting-ip') || '0.0.0.0'; let ai = env.AI;
+  for (const [id, max] of [[await hmac(salt, 'ai-e' + d.enhed), 60], [await hmac(salt, 'ai-ip' + net(ip)), 150], ['ai-alle', +env.AI_MAX || 450]]) {
+    const b = await env.DB.prepare('INSERT INTO bruger (enhed, foerst, dag, antal) VALUES (?1, ?2, ?3, 1) ON CONFLICT(enhed) DO UPDATE SET antal = CASE WHEN dag = ?3 THEN antal + 1 ELSE 1 END, dag = ?3 RETURNING antal').bind(id, nu, dag).first(); if (b.antal > max) ai = null; // for mange: svar med de faste regler i stedet
+  }
+  const r = await hjaelp(d, ai); return r ? svar(r) : fejl('Skriv noget først');
+}
+
 async function admin(req, env, url) {
   const n = (req.headers.get('authorization') || '').replace(/^Bearer /, ''); if (!env.ADMIN_KEY || env.ADMIN_KEY.length < 16 || (await sha(n)) !== (await sha(env.ADMIN_KEY))) return fejl('Ingen adgang', 401);
   await skema(env.DB);
@@ -84,6 +98,7 @@ export default {
         await skema(env.DB); const { results } = await env.DB.prepare(`SELECT h, status, hvorfor FROM maal WHERE p IN (${p.map(() => '?').join(',')}) AND status NOT IN ('ukendt','kendt') LIMIT 200`).bind(...p).all(); return svar(results, 200, { 'cache-control': 'public, max-age=300' });
       }
       if (url.pathname === '/rapport' && req.method === 'POST') return await rapport(req, env);
+      if (url.pathname === '/spoerg' && req.method === 'POST') return await spoerg(req, env);
       if (url.pathname.startsWith('/admin/')) return await admin(req, env, url);
       return url.pathname === '/' ? svar({ navn: 'Er det fup?', version: Fup.version }) : fejl('Findes ikke', 404);
     } catch (e) { console.error(e); return fejl('Noget gik galt', 500); }

@@ -10,6 +10,7 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.*;
 import android.provider.*;
+import android.speech.RecognizerIntent;
 import android.speech.tts.TextToSpeech;
 import android.view.WindowInsets;
 import android.webkit.*;
@@ -62,6 +63,7 @@ public class MainActivity extends Activity {
     try { startActivityForResult(i, 7); return true; } catch (ActivityNotFoundException e) { valg = null; c.onReceiveValue(null); return true; }
   }
   @Override protected void onActivityResult(int k, int r, Intent d) {
+    if (k == 9) { List<String> l = r == RESULT_OK && d != null ? d.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS) : null; w.evaluateJavascript("fupHoert(" + JSONObject.quote(l == null || l.isEmpty() ? "" : l.get(0)) + ")", null); return; }
     if (k != 7) { if (klar) w.evaluateJavascript("window.fupStatus&&fupStatus()", null); return; } if (valg == null) return;
     Uri u = r == RESULT_OK ? (foto != null ? foto : d == null ? null : d.getData()) : null; valg.onReceiveValue(u == null ? null : new Uri[]{u}); valg = null; final Uri f = foto; foto = null;
     if (f != null) new Handler(Looper.getMainLooper()).postDelayed(() -> { try { getContentResolver().delete(f, null, null); } catch (RuntimeException ignored) { } }, u == null ? 0 : 60000); // billedet slettes igen
@@ -83,6 +85,7 @@ public class MainActivity extends Activity {
         case "app": startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))); break;
       } } catch (RuntimeException ignored) { } }); }
     @JavascriptInterface public void laes(String t) { runOnUiThread(() -> { if (tale != null) { tale.speak(t, TextToSpeech.QUEUE_FLUSH, null, "x"); return; } tale = new TextToSpeech(MainActivity.this, s -> { if (s == TextToSpeech.SUCCESS) { tale.setLanguage(new Locale("da", "DK")); tale.setSpeechRate(.9f); tale.speak(t, TextToSpeech.QUEUE_FLUSH, null, "x"); } }); }); }
+    @JavascriptInterface public void lyt() { runOnUiThread(() -> { if (tale != null) tale.stop(); try { startActivityForResult(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM).putExtra(RecognizerIntent.EXTRA_LANGUAGE, "da-DK").putExtra(RecognizerIntent.EXTRA_PROMPT, "Fortæl mig, hvad der er sket"), 9); } catch (ActivityNotFoundException e) { w.evaluateJavascript("fupHoert('')", null); } }); }
     @JavascriptInterface public void link(String u) { runOnUiThread(() -> { Uri x = Uri.parse(u); if ((x.getScheme() + "").startsWith("http")) LinkVagt.videre(MainActivity.this, null, x); }); }
   }
 }

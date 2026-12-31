@@ -16,4 +16,7 @@ assert.equal((await fetch(U + '/admin/koe')).status, 401); const A = { authoriza
 const koe = await (await fetch(U + '/admin/koe', { headers: A })).json(); assert(koe.some(x => x.vis === 'bilka.dk')); assert(koe.some(x => x.vis === fup));
 r = await post('/admin/afgoer', { dom: fup, afgoerelse: 'farlig' }, A); assert.equal(r.status, 'farlig'); assert.equal(await slaaOp('side:' + fup), 'farlig');
 const s = uuid(); let n = 0; for (let i = 0; i < 20; i++) if ((await post('/rapport', { type: 'side', vaerdi: `s${i}${t}.xyz`, haendelse: 'kode', enhed: s })).s === 429) n++; assert.equal(n, 5);
-console.log('Serveren virker: afstemning, Bilka-beskyttelse, spam, telefonnumre, grænser, admin');
+// hjælperen (uden AI i den lokale test: så svarer de faste regler)
+const H = { origin: 'https://kronborg1980.github.io' }, sp = { enhed: uuid(), samtale: [{ r: 'hjaelper', t: 'Hej' }, { r: 'bruger', t: 'Jeg gav dem min kode' }] };
+r = await post('/spoerg', sp, H); assert.equal(r.handling, 'mitid', JSON.stringify(r)); assert.equal((await post('/spoerg', sp, { origin: 'https://ond.side' })).s, 403); assert.equal((await post('/spoerg', { enhed: uuid(), samtale: [] }, H)).s, 400);
+console.log('Serveren virker: hjælper, afstemning, Bilka-beskyttelse, spam, telefonnumre, grænser, admin');
